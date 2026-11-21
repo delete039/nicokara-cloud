@@ -12,8 +12,7 @@ import {
   type ErrorContext,
   type ErrorFeedback,
 } from "@/lib/error-feedback";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
+import { API_BASE } from "./api-base";
 const UPLOAD_RECOVERY_TIMEOUT_MS = 120_000;
 const UPLOAD_RECOVERY_POLL_INTERVAL_MS = 3_000;
 const UNKNOWN_UPLOAD_RESULT_STATUSES = new Set([0, 524]);

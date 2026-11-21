@@ -10,7 +10,7 @@ import type {
 } from "@/types/admin";
 
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
+import { API_BASE } from "./api-base";
 const ADMIN_NOT_CONFIGURED_MESSAGE =
   "管理员监控尚未配置，请在服务端设置 NICOKARA_ADMIN_TOKEN 后重启服务。";
 

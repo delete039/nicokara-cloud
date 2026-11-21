@@ -103,7 +103,7 @@ services:
         fi
         exec npm run dev -- --hostname 0.0.0.0 --port 3000
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+      NEXT_PUBLIC_API_URL: /api/v1
       NICOKARA_DEV_API_ORIGIN: http://backend:8000
     volumes:
       - ./frontend:/app
