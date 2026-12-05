@@ -73,7 +73,7 @@ export const JOB_COPY = {
   backToUpload: "返回上传页",
   loading: "正在连接服务器并读取任务状态…",
   currentProgress: "当前进度",
-  queuePosition: "当前排队位置",
+  queuePosition: "等待队列中的位置",
   queueTotal: "个等待任务",
   canceling: "正在取消…",
   cancelQueuedConfirm: "确定退出排队吗？退出后需要重新上传才能再次生成。",

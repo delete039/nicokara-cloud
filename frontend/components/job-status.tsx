@@ -16,6 +16,7 @@ import { useEffect, useState } from "react";
 import { BackStepButton } from "@/components/back-step-button";
 import { ErrorFeedbackPanel } from "@/components/error-feedback";
 import { JobMetadata } from "@/components/job-metadata";
+import { QueueAheadPanel } from "@/components/queue-ahead-panel";
 import { ReadingReviewEditor } from "@/components/reading-review-editor";
 import { ReadingRevisionControls } from "@/components/reading-revision-controls";
 import { KirakaraPreview } from "@/components/kirakara-preview";
@@ -341,24 +342,31 @@ export function JobStatus({ jobId }: { jobId: string }) {
               {presentation.description}
             </p>
             {queueLabel && job.queue_position && job.queue_size && (
-              <div
-                className="mt-5 flex items-center gap-3 border-l-2 border-primary pl-4"
-                aria-label={queueLabel}
-                aria-live="polite"
-              >
-                <UsersRound className="size-5 shrink-0 text-primary" />
-                <div>
-                  <p className="text-xs text-muted-foreground">
-                    {JOB_COPY.queuePosition}
-                  </p>
-                  <p className="mt-0.5 text-xl font-bold text-foreground">
-                    第 {job.queue_position} 位
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    队列中共 {job.queue_size} {JOB_COPY.queueTotal}
-                  </p>
+              <>
+                <div
+                  className="mt-5 flex items-center gap-3 border-l-2 border-primary pl-4"
+                  aria-label={queueLabel}
+                  aria-live="polite"
+                >
+                  <UsersRound className="size-5 shrink-0 text-primary" />
+                  <div>
+                    <p className="text-xs text-muted-foreground">
+                      {JOB_COPY.queuePosition}
+                    </p>
+                    <p className="mt-0.5 text-xl font-bold text-foreground">
+                      第 {job.queue_position} 位
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      队列中共 {job.queue_size} {JOB_COPY.queueTotal}
+                    </p>
+                  </div>
                 </div>
-              </div>
+                <QueueAheadPanel
+                  entries={job.queue_ahead ?? []}
+                  kind="job"
+                  className="mt-3 border-l-2 border-primary/40 pl-4"
+                />
+              </>
             )}
             {canCancelJob(job.status) && cancelLabel && (
               <button

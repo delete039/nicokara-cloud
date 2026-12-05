@@ -112,6 +112,24 @@ def client_key_from_request(request: Request, settings: Settings) -> str:
 
 def job_response(database: Database, job: dict) -> JobResponse:
     queue_position, queue_size = database.queue_metrics(job["id"])
+    queue_ahead = (
+        [
+            {
+                "position": index,
+                "status": row["status"],
+                "stage": row["stage"],
+                "progress": (
+                    row["progress"] if row["status"] == "PROCESSING" else 0
+                ),
+            }
+            for index, row in enumerate(
+                database.job_queue_ahead(job["id"], job["created_at"]),
+                start=1,
+            )
+        ]
+        if job["status"] == "UPLOADED"
+        else []
+    )
     stem = Path(job["video_path"]).parent / "audio_instrumental.wav"
     return JobResponse.model_validate(
         {
@@ -129,6 +147,7 @@ def job_response(database: Database, job: dict) -> JobResponse:
                 if job.get(f"{mode}_output_path") and Path(job[f"{mode}_output_path"]).is_file()],
             "queue_position": queue_position,
             "queue_size": queue_size,
+            "queue_ahead": queue_ahead,
         }
     )
 
@@ -161,15 +180,55 @@ def refresh_upload_queue(settings: Settings, database: Database) -> None:
 
 
 def upload_ticket_response(
+    settings: Settings,
     database: Database,
     ticket: dict,
 ) -> UploadTicketResponse:
     queue_position, queue_size = database.upload_ticket_metrics(ticket["id"])
+    queue_ahead: list[dict] = []
+    if ticket["status"] == "WAITING":
+        for index, row in enumerate(
+            database.upload_ticket_queue_ahead(
+                ticket["id"],
+                ticket["created_at"],
+            ),
+            start=1,
+        ):
+            progress = 0
+            if row["status"] == "UPLOADING":
+                try:
+                    total_chunks = int(
+                        read_chunked_upload_metadata(
+                            settings.storage_dir,
+                            row["id"],
+                        )["total_chunks"]
+                    )
+                    if total_chunks > 0:
+                        progress = round(
+                            100
+                            * received_chunk_count(
+                                settings.storage_dir,
+                                row["id"],
+                            )
+                            / total_chunks
+                        )
+                except HTTPException:
+                    progress = 0
+                progress = max(0, min(100, progress))
+            queue_ahead.append(
+                {
+                    "position": index,
+                    "status": row["status"],
+                    "stage": None,
+                    "progress": progress,
+                }
+            )
     return UploadTicketResponse.model_validate(
         {
             **ticket,
             "queue_position": queue_position,
             "queue_size": queue_size,
+            "queue_ahead": queue_ahead,
         }
     )
 
@@ -225,7 +284,7 @@ def create_upload_ticket(
         if existing_ticket is not None:
             if existing_ticket["video_name"] != original_name or existing_ticket["video_size_bytes"] != payload.video_size_bytes:
                 raise HTTPException(status_code=409, detail="上传文件与已存在的会话不一致")
-            return upload_ticket_response(database, existing_ticket)
+            return upload_ticket_response(settings, database, existing_ticket)
     if not is_supported_video_name(original_name):
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
@@ -284,7 +343,7 @@ def create_upload_ticket(
                 "status": refreshed["status"],
             },
         )
-    return upload_ticket_response(database, refreshed)
+    return upload_ticket_response(settings, database, refreshed)
 
 
 @upload_tickets_router.get(
@@ -314,7 +373,7 @@ def get_upload_ticket(
         database.touch_upload_ticket(ticket_id)
         refresh_upload_queue(settings, database)
         ticket = database.get_upload_ticket(ticket_id) or ticket
-    return upload_ticket_response(database, ticket)
+    return upload_ticket_response(settings, database, ticket)
 
 
 @upload_tickets_router.post(
@@ -344,7 +403,7 @@ def cancel_upload_ticket(
     remove_chunked_upload(settings.storage_dir, ticket_id)
     refresh_upload_queue(settings, database)
     refreshed = database.get_upload_ticket(ticket_id) or ticket
-    return upload_ticket_response(database, refreshed)
+    return upload_ticket_response(settings, database, refreshed)
 
 
 @upload_tickets_router.post(

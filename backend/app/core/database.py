@@ -633,6 +633,36 @@ class Database:
             ).fetchone()[0]
         return queue_position, queue_size
 
+    def upload_ticket_queue_ahead(
+        self,
+        ticket_id: str,
+        created_at: str,
+    ) -> list[dict]:
+        with self.connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT id, status
+                FROM upload_tickets
+                WHERE status IN ('READY', 'UPLOADING')
+                   OR (
+                    status = 'WAITING'
+                    AND (
+                        created_at < ?
+                        OR (created_at = ? AND id < ?)
+                    )
+                   )
+                ORDER BY
+                    CASE
+                        WHEN status IN ('READY', 'UPLOADING') THEN 0
+                        ELSE 1
+                    END,
+                    created_at ASC,
+                    id ASC
+                """,
+                (created_at, created_at, ticket_id),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
     def activate_upload_tickets(self, *, max_active_uploads: int) -> list[str]:
         if max_active_uploads <= 0:
             return []
@@ -2025,6 +2055,29 @@ class Database:
                 (job["created_at"], job["created_at"], job_id),
             ).fetchone()[0]
         return queue_position, queue_size
+
+    def job_queue_ahead(self, job_id: str, created_at: str) -> list[dict]:
+        with self.connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT status, stage, progress
+                FROM jobs
+                WHERE status = 'PROCESSING'
+                   OR (
+                    status = 'UPLOADED'
+                    AND (
+                        created_at < ?
+                        OR (created_at = ? AND id < ?)
+                    )
+                   )
+                ORDER BY
+                    CASE WHEN status = 'PROCESSING' THEN 0 ELSE 1 END,
+                    created_at ASC,
+                    id ASC
+                """,
+                (created_at, created_at, job_id),
+            ).fetchall()
+        return [dict(row) for row in rows]
 
     def recover_interrupted_jobs(self) -> list[str]:
         timestamp = utc_now()

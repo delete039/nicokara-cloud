@@ -29,3 +29,19 @@ it("removes the duplicate generated video and downloads from the task header", a
   expect(screen.queryByRole("link", { name: "下载 ON VOCAL 视频" })).toBeNull();
   expect(screen.queryByRole("link", { name: "下载 OFF VOCAL 视频" })).toBeNull();
 });
+
+it("lists the tasks ahead of a queued job", async () => {
+  vi.mocked(getJob).mockResolvedValue({
+    id: "job-2", status: "UPLOADED", stage: "UPLOAD_COMPLETE", progress: 100,
+    original_video_name: "song.mp4", video_size_bytes: 5, video_sha256: "test",
+    lyrics_source: "text", queue_position: 2, queue_size: 2,
+    queue_ahead: [
+      { position: 1, status: "PROCESSING", stage: "ALIGNING", progress: 64 },
+    ],
+    error_code: null, error_message: null, created_at: "2026-09-16", updated_at: "2026-09-16",
+  });
+  render(<JobStatus jobId="job-2" />);
+
+  expect(await screen.findByText("前面还有 1 个任务")).toBeTruthy();
+  expect(screen.getByText("正在匹配歌词时间")).toBeTruthy();
+});

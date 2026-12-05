@@ -5,6 +5,13 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class QueueAheadEntry(BaseModel):
+    position: int
+    status: str
+    stage: str | None = None
+    progress: int
+
+
 class JobResponse(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -33,6 +40,7 @@ class JobResponse(BaseModel):
     error_message: str | None = None
     queue_position: int | None = None
     queue_size: int | None = None
+    queue_ahead: list[QueueAheadEntry] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
 
@@ -66,6 +74,7 @@ class UploadTicketResponse(BaseModel):
     job_id: str | None = None
     queue_position: int | None = None
     queue_size: int | None = None
+    queue_ahead: list[QueueAheadEntry] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
 

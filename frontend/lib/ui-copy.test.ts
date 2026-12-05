@@ -54,7 +54,7 @@ describe("server-facing interface copy", () => {
     expect(JOB_COPY.downloadReviewedTimeline).toBe("下载调整后时间轴");
     expect(JOB_COPY.downloadReviewedAss).toBe("下载调整后 ASS 字幕");
     expect(JOB_COPY.downloadSubtitle).toBe("下载 Kirakara 工程 (.krl)");
-    expect(JOB_COPY.queuePosition).toBe("当前排队位置");
+    expect(JOB_COPY.queuePosition).toBe("等待队列中的位置");
     expect(JOB_COPY.canceling).toBe("正在取消…");
     expect(JOB_COPY.canceledNotice).toContain("停止后续处理");
   });

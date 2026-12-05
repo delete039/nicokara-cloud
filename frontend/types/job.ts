@@ -1,3 +1,10 @@
+export type QueueAheadEntry = {
+  position: number;
+  status: string;
+  stage?: string | null;
+  progress: number;
+};
+
 export type Job = {
   id: string;
   status: string;
@@ -30,6 +37,7 @@ export type Job = {
   error_message: string | null;
   queue_position?: number | null;
   queue_size?: number | null;
+  queue_ahead?: QueueAheadEntry[];
   created_at: string;
   updated_at: string;
 };

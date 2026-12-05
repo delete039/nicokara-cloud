@@ -16,6 +16,7 @@ import { ErrorFeedbackPanel } from "@/components/error-feedback";
 import { LyricsOverflowDialog } from "@/components/lyrics-overflow-dialog";
 import { MobileRouteStatus } from "@/components/mobile-route-status";
 import { MobileSubmissionProgress } from "@/components/mobile-submission-progress";
+import { QueueAheadPanel } from "@/components/queue-ahead-panel";
 import {
   networkErrorFeedback,
   validationErrorFeedback,
@@ -598,44 +599,53 @@ export function UploadForm() {
               onCancel={() => mobileAbortController.current?.abort()}
             />
           ) : (
-            <div aria-live="polite">
-              {uploadTicket?.status === "WAITING" ? (
-                <>
-                  <div className="mb-2 flex justify-between gap-4 text-sm">
-                    <span>正在等待上传名额</span>
-                    {uploadTicket.queue_position &&
-                      uploadTicket.queue_size && (
-                        <span className="font-medium">
-                          第 {uploadTicket.queue_position} 位 / 共{" "}
-                          {uploadTicket.queue_size} 位
-                        </span>
-                      )}
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-muted">
-                    <div className="h-full w-1/3 animate-pulse rounded-full bg-primary" />
-                  </div>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    当前不会上传视频文件；轮到你时页面会自动开始上传。关闭页面后排队号会自动过期。
-                  </p>
-                </>
-              ) : (
-                <>
-                  <div className="mb-2 flex justify-between text-sm">
-                    <span>{UPLOAD_COPY.uploadProgressTitle}</span>
-                    <span className="font-medium">{progress}%</span>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full bg-primary transition-[width]"
-                      style={{ width: `${progress}%` }}
-                    />
-                  </div>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    {UPLOAD_COPY.uploadProgressDescription}
-                  </p>
-                </>
+            <>
+              <div aria-live="polite">
+                {uploadTicket?.status === "WAITING" ? (
+                  <>
+                    <div className="mb-2 flex justify-between gap-4 text-sm">
+                      <span>正在等待上传名额</span>
+                      {uploadTicket.queue_position &&
+                        uploadTicket.queue_size && (
+                          <span className="font-medium">
+                            第 {uploadTicket.queue_position} 位 / 共{" "}
+                            {uploadTicket.queue_size} 位
+                          </span>
+                        )}
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-muted">
+                      <div className="h-full w-1/3 animate-pulse rounded-full bg-primary" />
+                    </div>
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      当前不会上传视频文件；轮到你时页面会自动开始上传。关闭页面后排队号会自动过期。
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <div className="mb-2 flex justify-between text-sm">
+                      <span>{UPLOAD_COPY.uploadProgressTitle}</span>
+                      <span className="font-medium">{progress}%</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-primary transition-[width]"
+                        style={{ width: `${progress}%` }}
+                      />
+                    </div>
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      {UPLOAD_COPY.uploadProgressDescription}
+                    </p>
+                  </>
+                )}
+              </div>
+              {uploadTicket?.status === "WAITING" && (
+                <QueueAheadPanel
+                  entries={uploadTicket.queue_ahead ?? []}
+                  kind="upload"
+                  className="mt-3 border-l-2 border-primary/40 pl-4"
+                />
               )}
-            </div>
+            </>
           )}
           {(!mobileSubmission || uploadTicket?.status === "WAITING") && (
             <button type="button" onClick={() => mobileAbortController.current?.abort()}
