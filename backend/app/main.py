@@ -344,7 +344,7 @@ def create_app(
 
     app = FastAPI(
         title=resolved_settings.app_name,
-        version="4.10",
+        version="4.11",
         lifespan=lifespan,
     )
     app.add_middleware(UploadStorageMiddleware, settings=resolved_settings)

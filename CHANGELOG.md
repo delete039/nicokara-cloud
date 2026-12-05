@@ -1,6 +1,12 @@
 # 更新日志
 
-本文件按项目功能阶段记录已经完成并验证的主要更新。当前版本为 `v4.10`；尚未实现的计划保留在 [ROADMAP.md](./docs/planning/ROADMAP.md)。
+本文件按项目功能阶段记录已经完成并验证的主要更新。当前版本为 `v4.11`；尚未实现的计划保留在 [ROADMAP.md](./docs/planning/ROADMAP.md)。
+
+## v4.11 - 2026-12-05
+
+- 部署脚本默认使用阿里云 PyPI 镜像安装 Python 依赖，并优先从镜像下载 PyTorch 2.7.1 CPU/CUDA wheel；镜像缺少对应包时自动回退官方源。
+- 新增 `NICOKARA_PIP_INDEX_URL` 与 `NICOKARA_TORCH_WHEELS_URL` 环境变量，可按服务器网络环境覆盖镜像地址。
+- 修复远程服务器直连 `pypi.org` 速度过慢导致升级部署耗时过长的问题；公告内容、用户可见布局和服务配置保持不变。
 
 ## v4.10 - 2026-12-05
 

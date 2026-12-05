@@ -127,13 +127,24 @@ python3 -m venv "$RELEASE_DIR/backend/.venv"
 PYTHON="$RELEASE_DIR/backend/.venv/bin/python"
 export PIP_CACHE_DIR="$APP_ROOT/cache/pip"
 install -d -o root -g root -m 0755 "$PIP_CACHE_DIR"
-PIP_INDEX="${NICOKARA_PIP_INDEX_URL:-https://pypi.org/simple}"
+# Distant servers often reach pypi.org at a few tens of KB/s. Default to the
+# Aliyun mirror and let an operator override each index independently.
+PIP_INDEX="${NICOKARA_PIP_INDEX_URL:-https://mirrors.aliyun.com/pypi/simple}"
+TORCH_WHEELS="${NICOKARA_TORCH_WHEELS_URL:-https://mirrors.aliyun.com/pytorch-wheels}"
 "$PYTHON" -m pip install --disable-pip-version-check --timeout 120 --retries 3 --index-url "$PIP_INDEX" --upgrade pip
 TORCH_VARIANT=cpu
 if command -v nvidia-smi >/dev/null && nvidia-smi -L >/dev/null 2>&1; then TORCH_VARIANT=cu126; fi
-"$PYTHON" -m pip install --disable-pip-version-check --timeout 120 --retries 3 \
-  --index-url "https://download.pytorch.org/whl/$TORCH_VARIANT" \
-  "torch==2.7.1+$TORCH_VARIANT" "torchaudio==2.7.1+$TORCH_VARIANT" "torchvision==0.22.1+$TORCH_VARIANT"
+# The mirror is a flat wheel directory, so use --find-links while the mirror
+# index resolves torch's own dependencies. Fall back to the official index when
+# the mirror lacks the pinned build.
+if ! "$PYTHON" -m pip install --disable-pip-version-check --timeout 120 --retries 3 \
+  --index-url "$PIP_INDEX" --find-links "$TORCH_WHEELS/$TORCH_VARIANT/" \
+  "torch==2.7.1+$TORCH_VARIANT" "torchaudio==2.7.1+$TORCH_VARIANT" "torchvision==0.22.1+$TORCH_VARIANT"; then
+  echo "PyTorch 镜像不可用，回退到官方源。" >&2
+  "$PYTHON" -m pip install --disable-pip-version-check --timeout 120 --retries 3 \
+    --index-url "https://download.pytorch.org/whl/$TORCH_VARIANT" \
+    "torch==2.7.1+$TORCH_VARIANT" "torchaudio==2.7.1+$TORCH_VARIANT" "torchvision==0.22.1+$TORCH_VARIANT"
+fi
 "$PYTHON" -m pip install --disable-pip-version-check --timeout 120 --retries 3 \
   --index-url "$PIP_INDEX" -e "$RELEASE_DIR/backend[ai]"
 "$PYTHON" -c 'import app.main, torch, torchaudio, faster_whisper, audio_separator, httpx; httpx.Client(trust_env=False).close(); assert hasattr(torchaudio.pipelines, "MMS_FA")'
