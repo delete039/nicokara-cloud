@@ -86,4 +86,48 @@ describe("KirakaraCloudRenderControls", () => {
       feedback,
     );
   });
+
+  it("shows the tasks ahead while the render waits in the processing queue", () => {
+    const timeline: KirakaraTimeline = {
+      confidence: 1,
+      warnings: [],
+      durationMs: 0,
+      lines: [],
+    };
+    const html = renderToStaticMarkup(
+      <KirakaraCloudRenderControls
+        jobId="job-1"
+        video={new File(["video"], "song.mp4", { type: "video/mp4" })}
+        timeline={timeline}
+        onQueued={vi.fn()}
+        job={{
+          id: "job-1",
+          status: "UPLOADED",
+          stage: "CLOUD_RENDER_QUEUED",
+          progress: 10,
+          original_video_name: "song.mp4",
+          video_size_bytes: 5,
+          video_sha256: "test",
+          lyrics_source: "text",
+          render_pending: true,
+          render_vocal_mode: "on",
+          queue_position: 2,
+          queue_size: 2,
+          queue_ahead: [
+            { position: 1, status: "PROCESSING", stage: "RENDERING_VIDEO", progress: 98 },
+          ],
+          error_code: null,
+          error_message: null,
+          created_at: "2026-12-05",
+          updated_at: "2026-12-05",
+        }}
+      />,
+    );
+
+    expect(html).toContain("排队第 2 位");
+    expect(html).toContain("前面还有 1 个任务");
+    expect(html).toContain("正在合成最终视频");
+    expect(html).toContain("98%");
+    expect(html).not.toContain("云端导出进度");
+  });
 });

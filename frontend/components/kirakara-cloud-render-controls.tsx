@@ -4,6 +4,7 @@ import { CheckCircle2, CircleAlert, CloudUpload, LoaderCircle, Pause } from "luc
 import { useEffect, useRef, useState } from "react";
 
 import { ErrorFeedbackPanel } from "@/components/error-feedback";
+import { QueueAheadPanel } from "@/components/queue-ahead-panel";
 import {
   networkErrorFeedback,
   type ErrorFeedback,
@@ -12,7 +13,7 @@ import { timelineReviewPayload } from "@/lib/kirakara-review";
 import type { KirakaraTimeline } from "@/lib/kirakara-timeline";
 import type { KirakaraStyle } from "@/lib/kirakara-style";
 import { ApiRequestError, submitCloudRender } from "@/services/api";
-import type { Job } from "@/types/job";
+import type { Job, QueueAheadEntry } from "@/types/job";
 import { jobPresentation } from "@/lib/job-presentation";
 
 type CloudRenderState = "idle" | "uploading" | "paused" | "error";
@@ -55,6 +56,7 @@ export function KirakaraCloudRenderControls({
   const [error, setError] = useState<ErrorFeedback | null>(null);
   const controller = useRef<AbortController | null>(null);
   const [queuePosition, setQueuePosition] = useState<number | null>(null);
+  const [uploadQueueAhead, setUploadQueueAhead] = useState<QueueAheadEntry[]>([]);
   const modeLabel = vocalMode === "on" ? "ON VOCAL" : "OFF VOCAL";
   const matchesMode = job?.id === jobId
     && (job.render_vocal_mode ?? (job.off_vocal_conversion ? "off" : job.vocal_mode ?? "on")) === vocalMode;
@@ -69,6 +71,14 @@ export function KirakaraCloudRenderControls({
   const progressValue = Math.max(0, Math.min(100, Math.round(
     uploading || state === "paused" ? progress : renderJob?.progress ?? 0,
   )));
+  const waitingForUploadSlot = uploading && queuePosition !== null;
+  const waitingForRenderSlot = renderJob?.status === "UPLOADED";
+  const slotWaiting = waitingForUploadSlot || waitingForRenderSlot;
+  const queueAheadEntries = waitingForUploadSlot
+    ? uploadQueueAhead
+    : waitingForRenderSlot
+      ? renderJob?.queue_ahead ?? []
+      : [];
   const statusLabel = uploading
     ? queuePosition ? `等待上传，第 ${queuePosition} 位` : "正在上传原视频"
     : state === "paused" ? "上传已暂停"
@@ -95,6 +105,7 @@ export function KirakaraCloudRenderControls({
     setState("uploading");
     setProgress(0);
     setError(null);
+    setUploadQueueAhead([]);
     try {
       const job = await submitCloudRender(
         jobId,
@@ -102,7 +113,10 @@ export function KirakaraCloudRenderControls({
         timelineReviewPayload(timeline, style),
         setProgress,
         uploadController.signal,
-        (ticket) => setQueuePosition(ticket.status === "WAITING" ? ticket.queue_position ?? 1 : null),
+        (ticket) => {
+          setQueuePosition(ticket.status === "WAITING" ? ticket.queue_position ?? 1 : null);
+          setUploadQueueAhead(ticket.status === "WAITING" ? ticket.queue_ahead ?? [] : []);
+        },
         vocalMode,
       );
       setState("idle");
@@ -114,6 +128,7 @@ export function KirakaraCloudRenderControls({
     } finally {
       controller.current = null;
       setQueuePosition(null);
+      setUploadQueueAhead([]);
     }
   }
 
@@ -168,20 +183,31 @@ export function KirakaraCloudRenderControls({
               {complete && state === "idle" ? <CheckCircle2 className="size-4 shrink-0" /> : failed ? <CircleAlert className="size-4 shrink-0" /> : null}
               {statusLabel}
             </span>
-            <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{progressValue}%</span>
+            {!slotWaiting && (
+              <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{progressValue}%</span>
+            )}
           </div>
-          <div role="progressbar" aria-label={`${modeLabel} 云端导出进度`}
-            aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressValue} aria-valuetext={statusLabel}
-            className="mt-2.5 h-2 overflow-hidden rounded-full bg-muted">
-            <div className={`h-full rounded-full transition-[width] duration-300 ${failed ? "bg-destructive" : "bg-primary"}`}
-              style={{ width: `${progressValue}%` }} />
-          </div>
+          {slotWaiting ? (
+            <QueueAheadPanel
+              entries={queueAheadEntries}
+              kind={waitingForUploadSlot ? "upload" : "job"}
+              className="mt-2.5"
+            />
+          ) : (
+            <div role="progressbar" aria-label={`${modeLabel} 云端导出进度`}
+              aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressValue} aria-valuetext={statusLabel}
+              className="mt-2.5 h-2 overflow-hidden rounded-full bg-muted">
+              <div className={`h-full rounded-full transition-[width] duration-300 ${failed ? "bg-destructive" : "bg-primary"}`}
+                style={{ width: `${progressValue}%` }} />
+            </div>
+          )}
           <p className="mt-2 text-xs leading-5 text-muted-foreground">
-            {uploading ? "上传完成后会自动进入云端渲染队列。"
+            {waitingForUploadSlot ? "轮到你后会立即开始上传；前面的上传完成后这里会显示进度。"
+              : waitingForRenderSlot ? "素材已提交，轮到后会自动开始生成，无需重复点击。"
+              : uploading ? "上传完成后会自动进入云端渲染队列。"
               : state === "paused" ? "点击上方按钮继续上传。"
               : failed || canceled ? "本次导出已停止，可在页面上方查看原因并重试或重新创建任务。"
               : complete ? "可从本卡片下方下载云端视频。"
-              : renderJob?.status === "UPLOADED" ? "素材已提交，轮到后会自动开始生成，无需重复点击。"
               : "进度按处理阶段更新，视频合成可能需要较长时间。"}
           </p>
         </div>
