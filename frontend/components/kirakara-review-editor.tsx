@@ -429,6 +429,7 @@ export function KirakaraReviewEditor({
     moraIndex: number;
   } | null>(null);
   const [selectedMoraIndexes, setSelectedMoraIndexes] = useState<number[]>([]);
+  const pointerSelectingRef = useRef(false);
   const [waveform, setWaveform] = useState<AudioWaveform | null>(null);
   const [waveformStatus, setWaveformStatus] = useState<"idle" | "loading" | "ready" | "unavailable">("idle");
   const [trackWidthPx, setTrackWidthPx] = useState(0);
@@ -1037,12 +1038,20 @@ export function KirakaraReviewEditor({
                     title={segment.kind === "mora"
                       ? `选择 Mora：${segment.label}（${seconds(start)} - ${seconds(end)}）`
                       : `${segment.label} ${seconds(start)} - ${seconds(end)}`}
+                    onPointerDown={() => {
+                      pointerSelectingRef.current = true;
+                    }}
                     onClick={(event) => {
+                      pointerSelectingRef.current = false;
                       if (segment.moraIndex !== null) {
                         selectMora(segment.moraIndex, event.shiftKey);
                       }
                     }}
                     onFocus={() => {
+                      // Pointer clicks focus the button before `click` fires.
+                      // Selecting here would reset the Shift anchor and turn
+                      // every Shift+click into a single-Mora selection.
+                      if (pointerSelectingRef.current) return;
                       if (segment.moraIndex !== null) {
                         selectMora(segment.moraIndex, false);
                       }

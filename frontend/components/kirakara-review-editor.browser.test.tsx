@@ -397,6 +397,32 @@ describe("KirakaraReviewEditor browser behavior", () => {
     }));
   });
 
+  it("REQ-BULK-03 keeps the Shift anchor when the browser focuses the clicked Mora first", () => {
+    const onChange = vi.fn();
+    renderEditor({ onChange });
+    const startMora = screen.getByRole("button", { name: "きょ" });
+    fireEvent.pointerDown(startMora);
+    fireEvent.focus(startMora);
+    fireEvent.click(startMora);
+    const endMora = screen.getByRole("button", { name: "う" });
+    fireEvent.pointerDown(endMora);
+    fireEvent.blur(startMora);
+    fireEvent.focus(endMora);
+    fireEvent.click(endMora, { shiftKey: true });
+    fireEvent.click(screen.getByRole("button", { name: /选中字数平分/ }));
+
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({
+      lines: expect.arrayContaining([expect.objectContaining({
+        units: expect.arrayContaining([expect.objectContaining({
+          moras: expect.arrayContaining([
+            expect.objectContaining({ reading: "きょ", startMs: 1000, endMs: 1500 }),
+            expect.objectContaining({ reading: "う", startMs: 1500, endMs: 2000 }),
+          ]),
+        })]),
+      })]),
+    }));
+  });
+
   it("REQ-BULK-02 exposes independent first and last Mora nudges", () => {
     const onChange = vi.fn();
     renderEditor({ onChange });

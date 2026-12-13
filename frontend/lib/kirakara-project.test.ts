@@ -268,7 +268,8 @@ describe("Kirakara project compatibility", () => {
     };
 
     expect(serializeKirakaraLrc(paragraphTimeline)).toContain(
-      "[00:01:00]line-1[00:01:50]\n\n[00:10:00]line-2[00:11:50]",
+      "[00:01:00]l[00:01:10]i[00:01:20]n[00:01:30]e[00:01:40]-[00:01:40]1[00:01:50]\n\n"
+      + "[00:10:00]l[00:10:30]i[00:10:60]n[00:10:90]e[00:11:20]-[00:11:20]2[00:11:50]",
     );
   });
 });

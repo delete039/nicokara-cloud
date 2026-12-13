@@ -11,6 +11,7 @@ export default defineConfig([
     "dist/**",
     "out/**",
     "build/**",
+    "vendor/**",
     "next-env.d.ts",
   ]),
 ]);

@@ -717,7 +717,7 @@ function indicatorOpacities(
   if (value.lineInParagraph !== 0) return undefined;
   const quarterMs = INDICATOR_DURATION_MS / 4;
   const opacities = [0, 1, 2, 3].map((index) =>
-    playbackMs >= value.line.startMs - INDICATOR_DURATION_MS + index * quarterMs
+    playbackMs >= value.line.startMs - INDICATOR_DURATION_MS + (index + 1) * quarterMs
       ? 0
       : 1,
   );

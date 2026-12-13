@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/FMPeach/Kirakara-Player",
+  "commit": "45b85d0fdaa2588183e6a76b828d0258b9cbcd4d",
+  "commitDate": "2026-12-13T00:28:39+08:00",
+  "syncedAt": "2026-12-13",
+  "paths": [
+    "js",
+    "LICENSE",
+    "README.upstream.md"
+  ]
+}

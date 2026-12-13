@@ -252,6 +252,65 @@ describe("Kirakara timeline review", () => {
     ]);
   });
 
+  it("distributes punctuation and whitespace units with the surrounding Mora", () => {
+    const source: KirakaraTimeline = {
+      ...timeline,
+      durationMs: 2000,
+      lines: [{
+        ...timeline.lines[0],
+        text: "君、の",
+        reading: "きみの",
+        startMs: 1000,
+        endMs: 2000,
+        units: [
+          {
+            text: "君",
+            reading: "きみ",
+            startMs: 1000,
+            endMs: 1500,
+            moras: [
+              { reading: "き", startMs: 1000, endMs: 1250, matched: true },
+              { reading: "み", startMs: 1250, endMs: 1500, matched: true },
+            ],
+          },
+          {
+            text: "、",
+            reading: "",
+            startMs: 1500,
+            endMs: 1600,
+            moras: [],
+          },
+          {
+            text: " ",
+            reading: "",
+            startMs: 1600,
+            endMs: 1600,
+            moras: [],
+          },
+          {
+            text: "の",
+            reading: "の",
+            startMs: 1600,
+            endMs: 2000,
+            moras: [
+              { reading: "の", startMs: 1600, endMs: 2000, matched: true },
+            ],
+          },
+        ],
+      }],
+    };
+
+    const updated = distributeMoraRange(source, 0);
+    expect(updated.lines[0].units.map(({ startMs, endMs }) => [startMs, endMs]))
+      .toEqual([
+        [1000, 1400],
+        [1400, 1600],
+        [1600, 1800],
+        [1800, 2000],
+      ]);
+    expect(() => timelineReviewPayload(updated)).not.toThrow();
+  });
+
   it("ripples neighboring lines instead of clamping a dragged line", () => {
     const withNeighbors: KirakaraTimeline = {
       ...timeline,

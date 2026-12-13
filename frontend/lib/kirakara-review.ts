@@ -147,11 +147,64 @@ export function distributeMoraRange(
     moras: unit.moras.map((mora) => ({ ...mora })),
   }));
 
-  indexes.forEach((moraIndex, index) => {
-    const reference = references[moraIndex];
-    const mora = units[reference.unitIndex].moras[reference.moraIndex];
-    mora.startMs = startMs + Math.floor(duration * index / indexes.length);
-    mora.endMs = startMs + Math.floor(duration * (index + 1) / indexes.length);
+  // Punctuation and whitespace have no Mora, but they still occupy a visual
+  // character interval. Distributing only the Mora leaves those units on their
+  // old timings, which makes them overlap the newly distributed neighbours and
+  // fails timeline validation. Treat every unit inside the selected range as
+  // one slot so the whole character sequence keeps a valid, ordered timing.
+  const selected = new Set(indexes);
+  const slots: Array<
+    | { kind: "mora"; unitIndex: number; moraIndex: number }
+    | { kind: "unit"; unitIndex: number; weight: number }
+  > = [];
+  for (
+    let unitIndex = first.unitIndex;
+    unitIndex <= last.unitIndex;
+    unitIndex += 1
+  ) {
+    const unit = units[unitIndex];
+    if (unit.moras.length === 0) {
+      slots.push({
+        kind: "unit",
+        unitIndex,
+        weight: Math.max(1, [...unit.text].length),
+      });
+      continue;
+    }
+    unit.moras.forEach((_, moraIndex) => {
+      const reference = references.findIndex(
+        (candidate) =>
+          candidate.unitIndex === unitIndex && candidate.moraIndex === moraIndex,
+      );
+      if (selected.has(reference)) {
+        slots.push({ kind: "mora", unitIndex, moraIndex });
+      }
+    });
+  }
+
+  const totalWeight = slots.reduce(
+    (total, slot) => total + (slot.kind === "mora" ? 1 : slot.weight),
+    0,
+  );
+  let consumedWeight = 0;
+  slots.forEach((slot) => {
+    const weight = slot.kind === "mora" ? 1 : slot.weight;
+    const slotStart = startMs + Math.floor(
+      duration * consumedWeight / totalWeight,
+    );
+    consumedWeight += weight;
+    const slotEnd = startMs + Math.floor(
+      duration * consumedWeight / totalWeight,
+    );
+    if (slot.kind === "mora") {
+      const mora = units[slot.unitIndex].moras[slot.moraIndex];
+      mora.startMs = slotStart;
+      mora.endMs = slotEnd;
+      return;
+    }
+    const unit = units[slot.unitIndex];
+    unit.startMs = slotStart;
+    unit.endMs = slotEnd;
   });
 
   // The renderer uses a token's outer edges for its first and last Mora.

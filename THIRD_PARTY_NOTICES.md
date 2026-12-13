@@ -2,8 +2,14 @@
 
 ## Kirakara Player
 
-本项目的歌词布局、DOM 实时预览和 Canvas 导出逻辑参考并适配自
+本项目的 KRL 格式、歌词布局、DOM 实时预览和 Canvas 导出行为参考并适配自
 [FMPeach/Kirakara-Player](https://github.com/FMPeach/Kirakara-Player)。
+
+上游引擎以未修改的源码形式保存在 `frontend/vendor/kirakara-player/`，固定提交
+`45b85d0fdaa2588183e6a76b828d0258b9cbcd4d`；同步方式和完整性校验见
+[Kirakara Player 上游核对](docs/integrations/KIRAKARA_PLAYER_AUDIT.md)。
+当前已接入上游解析器；主预览和视频导出仍使用项目自研渲染链路，具体差异以该
+核对文档为准。
 
 ```text
 MIT License

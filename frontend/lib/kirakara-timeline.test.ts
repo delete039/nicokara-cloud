@@ -721,4 +721,37 @@ describe("activeKirakaraFrame", () => {
       expect.objectContaining({ slot: "lower", text: "line-5", opacity: 0 }),
     ]);
   });
+
+  it("fades the four paragraph indicator dots from right to left like the Player renderers", () => {
+    const timeline: KirakaraTimeline = {
+      confidence: 1,
+      warnings: [],
+      durationMs: 6000,
+      lines: [{
+        text: "line-1",
+        reading: "line-1",
+        startMs: 5000,
+        endMs: 6000,
+        units: [{
+          text: "line-1",
+          reading: "line-1",
+          startMs: 5000,
+          endMs: 6000,
+          moras: [],
+          ruby: [],
+        }],
+      }],
+    };
+
+    expect(activeKirakaraFrame(timeline, 2000)?.lines[0].indicatorOpacities)
+      .toEqual([1, 1, 1, 1]);
+    expect(activeKirakaraFrame(timeline, 2750)?.lines[0].indicatorOpacities)
+      .toEqual([1, 1, 1, 0]);
+    expect(activeKirakaraFrame(timeline, 3500)?.lines[0].indicatorOpacities)
+      .toEqual([1, 1, 0, 0]);
+    expect(activeKirakaraFrame(timeline, 4250)?.lines[0].indicatorOpacities)
+      .toEqual([1, 0, 0, 0]);
+    expect(activeKirakaraFrame(timeline, 5000)?.lines[0].indicatorOpacities)
+      .toEqual([0, 0, 0, 0]);
+  });
 });

@@ -5,8 +5,10 @@ import { useState } from "react";
 
 import {
   buildKirakaraProject,
+  kirakaraLinePlainText,
   kirakaraProjectFileName,
 } from "@/lib/kirakara-project";
+import { assertKirakaraPlayerProject } from "@/lib/kirakara-player-parser";
 import {
   DEFAULT_KIRAKARA_STYLE,
   type KirakaraStyle,
@@ -42,7 +44,12 @@ export function KirakaraProjectDownload({
     setError(null);
     try {
       const source = timeline ?? toKirakaraTimeline(await getTimeline(jobId));
-      const blob = new Blob([buildKirakaraProject(source, style, { includeRomaji })], {
+      const project = buildKirakaraProject(source, style, { includeRomaji });
+      const expectedLines = source.lines
+        .map(kirakaraLinePlainText)
+        .filter((line) => line.length > 0);
+      assertKirakaraPlayerProject(project, expectedLines.length, expectedLines);
+      const blob = new Blob([project], {
         type: "text/plain;charset=utf-8",
       });
       const url = URL.createObjectURL(blob);
