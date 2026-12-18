@@ -52,9 +52,9 @@ describe("KirakaraPreview", () => {
     expect(html).toContain("浏览器本地预览");
     expect(html).toContain("Kirakara 引擎");
     expect(html).toContain("text-base");
-    expect(html).toContain("重新选择原视频");
+    expect(html).toContain("重新选取原视频");
     expect(html).toContain("song.mp4");
-    expect(html).toContain("时间轴调整会自动保存在此浏览器");
+    expect(html).toContain("时间轴更改会自动存储在此浏览器中");
   });
 
   it("shows the engine name only in the preview heading, not over the video", async () => {

@@ -20,8 +20,8 @@ export function AdminLogDetails({ item }: { item: AdminLogItem }) {
       {diagnostic && <p className="font-semibold">{diagnostic.title}</p>}
       {reason && <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]"><span className="text-muted-foreground">原因：</span>{reason}</p>}
       {type && <p className="break-all font-mono text-muted-foreground">{type}</p>}
-      {fallback && <p className="text-amber-800 dark:text-amber-300">此步骤已切换备用方案，任务是否成功请查看后续事件。</p>}
-      {(diagnostic || isError) && <p><span className="text-muted-foreground">排查建议：</span>{diagnostic?.suggestion ?? "查看同一运行批次中较早的错误和程序输出，确认原因后再重试。"}</p>}
+      {fallback && <p className="text-amber-800 dark:text-amber-300">此步骤已切换至备用方案，任务最终结果请查看后续事件。</p>}
+      {(diagnostic || isError) && <p><span className="text-muted-foreground">排查建议：</span>{diagnostic?.suggestion ?? "查看同一运行批次中较早的错误记录与程序输出，确认根因后重试。"}</p>}
       {(typeof details.exit_code === "number" || typeof details.timeout_seconds === "number") && (
         <p className="text-muted-foreground">{typeof details.exit_code === "number" && `退出码：${details.exit_code} `}{typeof details.timeout_seconds === "number" && `超时阈值：${details.timeout_seconds} 秒`}</p>
       )}

@@ -11,7 +11,7 @@ describe("validationErrorFeedback", () => {
   it("explains how to fix an invalid video selection", () => {
     const feedback = validationErrorFeedback("invalid_video_type");
 
-    expect(feedback.title).toBe("视频格式不受支持");
+    expect(feedback.title).toBe("不支持此视频格式");
     expect(feedback.description).toContain("常见视频容器");
     expect(feedback.solutions.join(" ")).toContain("MP4、MOV、MKV、WebM");
   });
@@ -34,7 +34,7 @@ describe("httpErrorFeedback", () => {
   it("maps oversized uploads to an actionable size error", () => {
     const feedback = httpErrorFeedback("upload", 413, "视频文件超过大小限制");
 
-    expect(feedback.title).toBe("上传文件超过大小限制");
+    expect(feedback.title).toBe("上传文件超出大小限制");
     expect(feedback.solutions.join(" ")).toContain("1 GB");
     expect(feedback.solutions.join(" ")).toContain("本地开发");
     expect(feedback.solutions.join(" ")).toContain("Nginx");
@@ -49,7 +49,7 @@ describe("httpErrorFeedback", () => {
       60,
     );
 
-    expect(feedback.title).toBe("同时任务数已达上限");
+    expect(feedback.title).toBe("并发任务数已达上限");
     expect(feedback.description).toContain("等待或处理");
     expect(feedback.solutions.join(" ")).toContain("取消");
     expect(JSON.stringify(feedback)).not.toContain("每小时");
@@ -73,7 +73,7 @@ describe("httpErrorFeedback", () => {
   it("provides reverse proxy checks for gateway failures", () => {
     const feedback = httpErrorFeedback("job", 502, "Bad Gateway");
 
-    expect(feedback.title).toBe("服务器网关暂时不可用");
+    expect(feedback.title).toBe("服务器网关暂不可用");
     expect(feedback.solutions.join(" ")).toContain("Nginx");
     expect(feedback.solutions.join(" ")).toContain("nicokara-backend");
   });
@@ -86,16 +86,16 @@ describe("httpErrorFeedback", () => {
     );
 
     expect(feedback.title).toBe("服务器响应超时，正在确认任务");
-    expect(feedback.description).toContain("任务可能已经创建");
-    expect(feedback.solutions.join(" ")).toContain("不要重复提交");
+    expect(feedback.description).toContain("任务可能已创建");
+    expect(feedback.solutions.join(" ")).toContain("请勿重复提交");
     expect(feedback.technicalDetails.join(" ")).not.toContain("DOCTYPE");
   });
 
   it("uses a specific message for an internal job-status failure", () => {
     const feedback = httpErrorFeedback("job", 500, "Internal Server Error");
 
-    expect(feedback.title).toBe("任务状态读取失败");
-    expect(feedback.description).toContain("任务仍可能继续处理");
+    expect(feedback.title).toBe("无法读取任务状态");
+    expect(feedback.description).toContain("任务可能仍在继续处理");
     expect(feedback.title).not.toBe("服务器处理请求失败");
   });
 
@@ -106,7 +106,7 @@ describe("httpErrorFeedback", () => {
       "时间轴校正数据无效：line 6 token timing is invalid",
     );
 
-    expect(feedback.title).toBe("时间轴校正数据无效");
+    expect(feedback.title).toBe("时间轴调整数据无效");
     expect(feedback.description).toContain("第 6 行");
     expect(feedback.description).not.toContain("歌词或表单参数创建任务");
   });
@@ -131,7 +131,7 @@ describe("httpErrorFeedback", () => {
       "当前任务不能进入云端仅渲染队列",
     );
 
-    expect(feedback.title).toBe("云端渲染状态已变化");
+    expect(feedback.title).toBe("云端导出状态已更新");
     expect(feedback.description).toContain("刷新");
     expect(feedback.description).not.toContain("文件暂时不能下载");
   });
@@ -186,7 +186,7 @@ describe("jobFailureFeedback", () => {
       "AUDIO_ONLY",
     );
 
-    expect(feedback.title).toBe("服务器音视频处理工具不可用");
+    expect(feedback.title).toBe("服务器音视频工具不可用");
     expect(feedback.description).toContain("FFmpeg");
     expect(feedback.solutions.join(" ")).toContain("NICOKARA_FFMPEG_PATH");
     expect(JSON.stringify(feedback)).not.toContain("视频编码");
@@ -215,10 +215,10 @@ describe("jobFailureFeedback", () => {
     );
 
     expect(feedback.title).toBe("歌词时间轴对齐失败");
-    expect(feedback.solutions.join(" ")).toContain("每句歌词单独一行");
+    expect(feedback.solutions.join(" ")).toContain("每句歌词单独成行");
     expect(feedback.solutions.join(" ")).toContain("演唱内容一致");
     expect(feedback.description).toContain("高精度时间轴对齐引擎");
-    expect(feedback.solutions.join(" ")).toContain("高精度模型");
+    expect(feedback.solutions.join(" ")).toContain("对齐模型");
     expect(feedback.solutions.join(" ")).toContain("{漢字|かな}");
   });
 
@@ -243,8 +243,8 @@ describe("jobFailureFeedback", () => {
       "job-789",
     );
 
-    expect(feedback.title).toBe("任务因服务器重启而中断");
-    expect(feedback.solutions.join(" ")).toContain("重新上传");
+    expect(feedback.title).toBe("任务因服务重启而中断");
+    expect(feedback.solutions.join(" ")).toContain("重新加入队列");
     expect(feedback.solutions.join(" ")).toContain("部署");
   });
 
@@ -256,7 +256,7 @@ describe("jobFailureFeedback", () => {
       "job-999",
     );
 
-    expect(feedback.title).toBe("服务器处理任务失败");
+    expect(feedback.title).toBe("任务处理失败");
     expect(feedback.solutions.join(" ")).toContain("任务 ID");
     expect(feedback.technicalDetails).toContain("错误代码：UNEXPECTED_FAILURE");
   });

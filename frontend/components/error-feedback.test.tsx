@@ -20,9 +20,9 @@ describe("ErrorFeedbackPanel", () => {
 
     expect(html).toContain('role="alert"');
     expect(html).toContain("服务器网关暂时不可用");
-    expect(html).toContain("建议处理");
+    expect(html).toContain("建议操作");
     expect(html).toContain("等待一分钟后重新检查。");
-    expect(html).toContain("技术信息");
+    expect(html).toContain("技术详情");
     expect(html).toContain("任务 ID：job-123");
     expect(html).toContain("重新检查");
   });

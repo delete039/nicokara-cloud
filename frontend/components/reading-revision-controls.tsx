@@ -12,7 +12,7 @@ export function ReadingRevisionControls({
   return (
     <section className="mt-6 border-l-2 border-primary pl-4">
       <p className="text-sm leading-6 text-muted-foreground">
-        可以以上次保存的注音为基础继续修改。保存后将重新生成时间轴、字幕和视频。
+        你可以基于上次存储的注音继续修改。存储后将重新生成时间轴、字幕与视频。
       </p>
       <button
         type="button"
@@ -25,7 +25,7 @@ export function ReadingRevisionControls({
         ) : (
           <ArrowLeft className="size-4" />
         )}
-        {reopening ? "正在返回" : "上一步：修改假名注音"}
+        {reopening ? "正在返回…" : "返回修改假名注音"}
       </button>
     </section>
   );

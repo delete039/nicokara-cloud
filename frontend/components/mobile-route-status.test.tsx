@@ -31,7 +31,7 @@ describe("MobileRouteStatus", () => {
     const html = renderToStaticMarkup(
       <routeStatus.MobileRouteStatus route="REMOTE_VIDEO" />,
     );
-    expect(html).toContain("完整视频上传");
+    expect(html).toContain("上传完整视频");
     expect(html).not.toContain("已上传 OSS");
     expect(html).not.toContain("移动端");
   });

@@ -80,23 +80,23 @@ export function KirakaraCloudRenderControls({
       ? renderJob?.queue_ahead ?? []
       : [];
   const statusLabel = uploading
-    ? queuePosition ? `等待上传，第 ${queuePosition} 位` : "正在上传原视频"
+    ? queuePosition ? `等待上传（第 ${queuePosition} 位）` : "正在上传原视频…"
     : state === "paused" ? "上传已暂停"
     : failed ? "云端导出失败" : canceled ? "云端导出已取消"
     : complete ? "云端视频已生成"
     : renderJob?.status === "UPLOADED"
-      ? renderJob.queue_position ? `排队第 ${renderJob.queue_position} 位` : "等待云端处理"
+      ? renderJob.queue_position ? `排队第 ${renderJob.queue_position} 位` : "等待云端处理…"
       : renderJob ? jobPresentation(renderJob.status, renderJob.stage, renderJob.input_mode).title : "";
   useEffect(() => () => controller.current?.abort(), []);
   const idleLabel = audioSwapAvailable
     ? "云端替换音轨"
     : discouraged
     ? rerender
-      ? "重新云端导出（不推荐）"
-      : "云端导出（不推荐）"
+      ? "重新云端导出（不建议）"
+      : "云端导出（不建议）"
     : rerender
-      ? "按当前设置重新云端渲染"
-      : "进入云端渲染队列";
+      ? "按当前设置重新云端导出"
+      : "加入云端导出队列";
 
   async function queueRender() {
     if (controller.current || disabled || rendering || failed || canceled || !video) return;
@@ -167,7 +167,7 @@ export function KirakaraCloudRenderControls({
         )}
         {uploading || rendering
           ? statusLabel
-          : state === "paused" ? "继续上传并渲染" : idleLabel}
+          : state === "paused" ? "继续上传并导出" : idleLabel}
       </button>
       {uploading && (
         <button type="button" onClick={() => controller.current?.abort()}
@@ -202,22 +202,22 @@ export function KirakaraCloudRenderControls({
             </div>
           )}
           <p className="mt-2 text-xs leading-5 text-muted-foreground">
-            {waitingForUploadSlot ? "轮到你后会立即开始上传；前面的上传完成后这里会显示进度。"
-              : waitingForRenderSlot ? "素材已提交，轮到后会自动开始生成，无需重复点击。"
-              : uploading ? "上传完成后会自动进入云端渲染队列。"
-              : state === "paused" ? "点击上方按钮继续上传。"
-              : failed || canceled ? "本次导出已停止，可在页面上方查看原因并重试或重新创建任务。"
-              : complete ? "可从本卡片下方下载云端视频。"
-              : "进度按处理阶段更新，视频合成可能需要较长时间。"}
+            {waitingForUploadSlot ? "轮到你时将自动开始上传；前方上传完成后，此处会显示实时进度。"
+              : waitingForRenderSlot ? "素材已提交，轮到后将自动开始导出，无需重复点按。"
+              : uploading ? "上传完成后将自动加入云端导出队列。"
+              : state === "paused" ? "点按上方按钮即可继续上传。"
+              : failed || canceled ? "本次导出已停止。可在页面上方查看原因，并重试或创建新任务。"
+              : complete ? "可在下方下载已生成的云端视频。"
+              : "进度会随处理阶段更新，视频合成可能需要较长时间。"}
           </p>
         </div>
       )}
       <p className="text-xs leading-5 text-muted-foreground">
         {audioSwapAvailable
-          ? "会重新上传原视频用于提取目标音轨，并沿用已完成的字幕画面，仅替换音轨。"
+          ? "将重新上传原视频以提取目标音轨，并复用已生成的字幕画面，仅替换音轨。"
           : discouraged &&
-            "会重新上传原视频并占用服务器渲染队列；本地导出可用时，建议优先使用本地导出。"}
-        云端只使用已校正的时间轴和注音进行 Kirakara 视频嵌字，不会重新识别或对齐歌词。
+            "将重新上传原视频并占用服务器导出队列；本地导出可用时，建议优先使用本地导出。"}
+        云端仅使用已调整的时间轴与注音执行 Kirakara 视频嵌字，不会重新识别或对齐歌词。
       </p>
       {error && (
         <div className="mt-4">

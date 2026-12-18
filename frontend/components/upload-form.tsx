@@ -205,10 +205,10 @@ export function UploadForm() {
 
   function lyricsFileReadError(fileName: string): ErrorFeedback {
     return {
-      title: "歌词文件读取失败",
-      description: "浏览器无法读取所选歌词文件，当前文件尚未上传。",
+      title: "无法读取歌词文件",
+      description: "浏览器未能读取所选歌词文件，当前文件尚未上传。",
       solutions: [
-        "确认文件仍然存在且没有被其他程序独占，然后重新选择。",
+        "确认文件存在且未被其他程序占用，然后重新选取。",
         "将歌词另存为 UTF-8 编码的 TXT 或 LRC 文件后重试。",
         "也可以直接将歌词粘贴到文本框中。",
       ],
@@ -369,12 +369,12 @@ export function UploadForm() {
         reviewedArtifactsInput.current.value = "";
       }
       setError({
-        title: "调整数据无法导入",
+        title: "无法导入调整数据",
         description:
           reason instanceof Error ? reason.message : "无法识别所选文件。",
         solutions: [
-          "请使用本站任务页导出的调整后注音 JSON、mora 时间轴 JSON 或 ASS 字幕。",
-          "同一种格式只选择一个文件，并确认文件内容没有被其他软件修改损坏。",
+          "请选取本站任务页导出的调整后注音 JSON、Mora 时间轴 JSON 或 ASS 字幕。",
+          "每种类型仅选取一个文件，并确认文件内容未被其他程序修改损坏。",
         ],
         retryable: false,
         technicalDetails: [],
@@ -388,8 +388,8 @@ export function UploadForm() {
 
   const artifactKindLabel: Record<ReviewedArtifactKind, string> = {
     lyrics: "调整后注音",
-    timeline: "mora 时间轴",
-    subtitle: "调整后 ASS",
+    timeline: "Mora 时间轴",
+    subtitle: "调整后 ASS 字幕",
   };
 
   return (
@@ -439,7 +439,7 @@ export function UploadForm() {
               />
               <p className="font-medium">
                 {draggingVideo
-                  ? `松开以上传${SUPPORTED_VIDEO_LABEL}视频`
+                  ? `松开以导入 ${SUPPORTED_VIDEO_LABEL} 视频`
                   : UPLOAD_COPY.videoPrompt}
               </p>
             </div>
@@ -489,7 +489,7 @@ export function UploadForm() {
             className="focus-ring inline-flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm font-medium transition hover:bg-muted disabled:opacity-50"
           >
             <FileText className="size-4" />
-            {lyricsFile ? lyricsFile.name : "选择 TXT / LRC 文件"}
+            {lyricsFile ? lyricsFile.name : "选取 TXT 或 LRC 文件"}
           </button>
           {lyricsFile && (
             <button
@@ -533,7 +533,7 @@ export function UploadForm() {
               className="focus-ring inline-flex items-center gap-2 rounded-lg border bg-background px-3 py-2 text-sm font-medium transition hover:bg-muted disabled:opacity-50"
             >
               <FileText className="size-4" />
-              {reviewedArtifacts ? "重新选择调整数据" : "选择导出的调整数据"}
+              {reviewedArtifacts ? "重新选取调整数据" : "选取调整数据"}
             </button>
             {reviewedArtifacts && (
               <button
@@ -569,7 +569,7 @@ export function UploadForm() {
           )}
           {reviewedArtifacts?.requiresRemoteVideo && (
             <p className="mt-3 text-xs text-muted-foreground">
-              已选择 ASS 字幕，将上传原视频并按该字幕进行云端渲染。
+              已选取 ASS 字幕，系统将上传原视频并按此字幕进行云端导出。
             </p>
           )}
         </div>
@@ -604,7 +604,7 @@ export function UploadForm() {
                 {uploadTicket?.status === "WAITING" ? (
                   <>
                     <div className="mb-2 flex justify-between gap-4 text-sm">
-                      <span>正在等待上传名额</span>
+                      <span>正在等待上传名额…</span>
                       {uploadTicket.queue_position &&
                         uploadTicket.queue_size && (
                           <span className="font-medium">
@@ -617,7 +617,7 @@ export function UploadForm() {
                       <div className="h-full w-1/3 animate-pulse rounded-full bg-primary" />
                     </div>
                     <p className="mt-2 text-xs text-muted-foreground">
-                      当前不会上传视频文件；轮到你时页面会自动开始上传。关闭页面后排队号会自动过期。
+                      当前尚未开始上传视频；轮到你时将自动开始。关闭页面会导致排队号过期。
                     </p>
                   </>
                 ) : (
@@ -671,7 +671,7 @@ export function UploadForm() {
           )}
           {uploading
             ? uploadTicket?.status === "WAITING"
-              ? "正在排队等待上传"
+              ? "正在排队等待上传…"
               : UPLOAD_COPY.uploadingButton
             : uploadPaused ? "继续上传" : UPLOAD_COPY.submitButton}
         </button>

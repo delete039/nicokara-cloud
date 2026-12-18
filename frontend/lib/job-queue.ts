@@ -3,7 +3,7 @@ export function queueStatusLabel(
   size: number | null | undefined,
 ): string | null {
   if (!position || position < 1 || !size || size < 1) return null;
-  return `当前排在第 ${position} 位，队列中共有 ${size} 个等待任务。`;
+  return `当前位于第 ${position} 位，队列中共 ${size} 个等待任务。`;
 }
 
 export function canCancelJob(status: string): boolean {
@@ -12,7 +12,7 @@ export function canCancelJob(status: string): boolean {
 
 export function cancelJobLabel(status: string): string | null {
   if (status === "UPLOADED") return "退出排队";
-  if (status === "PROCESSING") return "取消生成";
+  if (status === "PROCESSING") return "取消任务";
   return null;
 }
 

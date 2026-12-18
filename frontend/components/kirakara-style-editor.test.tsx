@@ -28,11 +28,11 @@ describe("KirakaraStyleEditor", () => {
     expect(html).toContain("已唱");
     expect(html).toContain("上行位置");
     expect(html).toContain("下行位置");
-    expect(html).toContain("恢复 Kirakara 默认样式");
-    expect(html).toContain('placeholder="输入字体名"');
+    expect(html).toContain("还原 Kirakara 默认样式");
+    expect(html).toContain('placeholder="输入字体名称"');
     expect(html).toContain('data-kirakara-style-layout="responsive"');
     expect(html).toContain('data-kirakara-font-control="kirakara"');
-    expect(html).toContain('aria-label="选择字体预设"');
+    expect(html).toContain('aria-label="选取字体预设"');
     expect(html).toContain("whitespace-nowrap");
     expect(html).toContain("grid-cols-2");
     expect(html).not.toContain("xl:grid-cols-4");

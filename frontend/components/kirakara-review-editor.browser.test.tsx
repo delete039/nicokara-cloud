@@ -310,7 +310,7 @@ describe("KirakaraReviewEditor browser behavior", () => {
     const { container } = renderEditor();
     expect(container.querySelector('[data-line-move="true"]')?.getAttribute("title")).toBe("整句平移");
     expect(container.querySelector('[data-line-edge="start"]')?.getAttribute("title")).toBe("整句开始（按比例拉伸）");
-    expect(container.querySelector('[data-mora-segment]')?.getAttribute("title")).toContain("选择 Mora");
+    expect(container.querySelector('[data-mora-segment]')?.getAttribute("title")).toContain("选取 Mora");
   });
 
   it("REQ-OPERATION-02 nudges the focused whole-line move control with arrow keys", () => {
@@ -383,7 +383,7 @@ describe("KirakaraReviewEditor browser behavior", () => {
     renderEditor({ onChange });
     fireEvent.click(screen.getByRole("button", { name: "きょ" }));
     fireEvent.click(screen.getByRole("button", { name: "う" }), { shiftKey: true });
-    fireEvent.click(screen.getByRole("button", { name: /选中字数平分/ }));
+    fireEvent.click(screen.getByRole("button", { name: /平分所选字符时长/ }));
 
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({
       lines: expect.arrayContaining([expect.objectContaining({
@@ -409,7 +409,7 @@ describe("KirakaraReviewEditor browser behavior", () => {
     fireEvent.blur(startMora);
     fireEvent.focus(endMora);
     fireEvent.click(endMora, { shiftKey: true });
-    fireEvent.click(screen.getByRole("button", { name: /选中字数平分/ }));
+    fireEvent.click(screen.getByRole("button", { name: /平分所选字符时长/ }));
 
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({
       lines: expect.arrayContaining([expect.objectContaining({

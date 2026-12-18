@@ -22,13 +22,13 @@ describe("admin error diagnostics", () => {
   it("keeps old log reasons readable and distinguishes fallback from failure", () => {
     const html = renderToStaticMarkup(<AdminLogDetails item={{ ...item, level: "WARNING", event: "stage.fallback", details: { reason: "low confidence" } }} />);
     expect(html).toContain("low confidence");
-    expect(html).toContain("已切换备用方案");
+    expect(html).toContain("已切换至备用方案");
     expect(html).not.toContain("排查建议");
   });
 
   it("handles missing or malformed diagnostics without inventing a cause", () => {
     const html = renderToStaticMarkup(<AdminLogDetails item={{ ...item, details: { root_cause: 123, error_summary: { nested: "unexpected" } } }} />);
-    expect(html).toContain("确认原因后再重试");
+    expect(html).toContain("确认根因后重试");
     expect(html).not.toContain("原因：</span>");
   });
 });

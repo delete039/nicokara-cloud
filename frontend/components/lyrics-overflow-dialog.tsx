@@ -52,7 +52,7 @@ export function LyricsOverflowDialog({
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground">{sourceLabel}</p>
             <h2 id="lyrics-overflow-title" className="text-lg font-semibold">
-              歌词单行可能超出字幕画面
+              部分歌词行可能超出画面范围
             </h2>
           </div>
         </div>
@@ -72,11 +72,11 @@ export function LyricsOverflowDialog({
         className="max-h-[min(58dvh,31rem)] overflow-y-auto px-5 py-5 text-sm leading-6 sm:px-6"
       >
         <p>
-          按 Kirakara 最小字号 48 px 和当前横屏画布计算，单行上限约{" "}
-          {report.fullwidthCharacterLimit} 个全角字符；汉字注音较宽时会进一步占用空间。
-          以下歌词在生成后可能被裁切或挤出画面。
+          按 Kirakara 最小字号 48 px 与当前横屏画布估算，单行上限约{" "}
+          {report.fullwidthCharacterLimit} 个全角字符；较宽的汉字注音会占用更多空间。
+          以下歌词行生成后可能被裁切或超出画面。
         </p>
-        <p className="mt-2 font-semibold">确认要继续吗？</p>
+        <p className="mt-2 font-semibold">确定要继续吗？</p>
 
         <ul className="mt-4 divide-y rounded-lg border">
           {report.lines.map((line) => (
@@ -112,7 +112,7 @@ export function LyricsOverflowDialog({
           onClick={onContinue}
           className="focus-ring inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:brightness-95"
         >
-          忽略风险并继续
+          继续提交
         </button>
       </div>
     </dialog>

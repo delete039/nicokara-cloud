@@ -268,7 +268,7 @@ export function JobStatus({ jobId }: { jobId: string }) {
   async function handleReopenReadings() {
     if (!job) return;
     const confirmed = window.confirm(
-      "返回注音确认后，当前时间轴、字幕和视频需要重新生成。是否继续？",
+      "返回修改假名注音后，当前时间轴、字幕与视频将需要重新生成。确定要继续吗？",
     );
     if (!confirmed) return;
 

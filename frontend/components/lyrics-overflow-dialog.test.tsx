@@ -27,13 +27,13 @@ describe("LyricsOverflowDialog", () => {
       />,
     );
 
-    expect(html).toContain("歌词单行可能超出字幕画面");
-    expect(html).toContain("确认要继续吗？");
+    expect(html).toContain("部分歌词行可能超出画面范围");
+    expect(html).toContain("确定要继续吗？");
     expect(html).toContain("Kirakara 最小字号 48 px");
     expect(html).toContain("约 20 个全角字符");
-    expect(html).toContain("汉字注音较宽时会进一步占用空间");
+    expect(html).toContain("较宽的汉字注音会占用更多空间");
     expect(html).toContain("第 3 行");
     expect(html).toContain("返回修改");
-    expect(html).toContain("忽略风险并继续");
+    expect(html).toContain("继续提交");
   });
 });

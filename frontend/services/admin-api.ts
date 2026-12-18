@@ -12,7 +12,7 @@ import type {
 
 import { API_BASE } from "./api-base";
 const ADMIN_NOT_CONFIGURED_MESSAGE =
-  "管理员监控尚未配置，请在服务端设置 NICOKARA_ADMIN_TOKEN 后重启服务。";
+  "管理员监控尚未启用。请在服务器配置 NICOKARA_ADMIN_TOKEN 后重启服务。";
 
 
 export class AdminApiError extends Error {
@@ -42,7 +42,7 @@ async function adminRequest<T>(
       },
     });
   } catch {
-    throw new AdminApiError(0, "无法连接后台监控接口。");
+    throw new AdminApiError(0, "无法连接管理员监控接口。");
   }
 
   if (!response.ok) {

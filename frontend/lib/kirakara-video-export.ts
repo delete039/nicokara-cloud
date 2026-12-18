@@ -219,18 +219,18 @@ export async function validateKirakaraVideoOutput(
     sourceDuration <= 0 ||
     outputDuration <= 0
   ) {
-    throw new Error("无法确认导出视频的完整时长");
+    throw new Error("无法确认导出视频的完整时长。");
   }
   const tolerance = Math.max(1, sourceDuration * 0.005);
   if (Math.abs(outputDuration - sourceDuration) > tolerance) {
     throw new Error(
-      `导出视频时长校验失败：源视频 ${sourceDuration.toFixed(1)} 秒，` +
-      `导出结果 ${outputDuration.toFixed(1)} 秒`,
+      `导出视频时长校验未通过：源视频 ${sourceDuration.toFixed(1)} 秒，` +
+      `导出结果 ${outputDuration.toFixed(1)} 秒。`,
     );
   }
   const codecs = await audioCodecProbe(output);
   if (codecs.length === 0 || codecs.some((codec) => codec !== "aac")) {
-    throw new Error("导出结果缺少兼容的 AAC 音轨，请改用云端导出；不会提供 PCM/ipcm 视频。");
+    throw new Error("导出结果缺少兼容的 AAC 音轨，请改用云端导出（不支持 PCM/ipcm 音轨）。");
   }
 }
 
@@ -272,7 +272,7 @@ const mediabunnyRuntime: KirakaraVideoExportRuntime = {
       numberOfChannels: KIRAKARA_AAC_PROFILE.numberOfChannels,
       bitrate: KIRAKARA_AAC_PROFILE.bitrate,
     })) {
-      throw new Error("当前浏览器无法编码 AAC 音轨，请使用云端导出。");
+      throw new Error("当前浏览器无法编码 AAC 音轨，请改用云端导出。");
     }
     const audioOptions = {
       codec: "aac" as const,
@@ -285,7 +285,7 @@ const mediabunnyRuntime: KirakaraVideoExportRuntime = {
     canvas.width = profile.width;
     canvas.height = profile.height;
     const context = canvas.getContext("2d", { alpha: false });
-    if (!context) throw new Error("当前浏览器无法创建视频渲染画布");
+    if (!context) throw new Error("当前浏览器无法创建视频渲染画布。");
 
     const videoInput = new Input({
       source: new BlobSource(video),
@@ -351,16 +351,16 @@ const mediabunnyRuntime: KirakaraVideoExportRuntime = {
         .join(", ");
       throw new Error(
         reasons
-          ? `当前浏览器无法导出此视频：${reasons}`
-          : "当前浏览器无法解码或编码此视频",
+          ? `当前浏览器无法导出此视频：${reasons}。`
+          : "当前浏览器无法解码或编码此视频。",
       );
     }
     if (
       !(audioConversion ?? videoConversion).utilizedTracks.some((track) => track.type === "audio")
     ) {
       throw new Error(replacementAudio
-        ? "当前浏览器无法将伴奏编码为 AAC 音轨，请使用云端导出。"
-        : "当前浏览器无法读取原音轨或将其编码为 AAC，请检查素材或使用云端导出。");
+        ? "当前浏览器无法将伴奏编码为 AAC 音轨，请改用云端导出。"
+        : "当前浏览器无法读取原音轨或编码为 AAC，请检查素材或改用云端导出。");
     }
 
     videoConversion.onProgress = (progress) => onProgress(progress);
@@ -404,7 +404,7 @@ const mediabunnyAudioSwapRuntime: KirakaraAudioSwapRuntime = {
       numberOfChannels: KIRAKARA_AAC_PROFILE.numberOfChannels,
       bitrate: KIRAKARA_AAC_PROFILE.bitrate,
     })) {
-      throw new Error("当前浏览器无法编码 AAC 音轨，请使用云端导出。");
+      throw new Error("当前浏览器无法编码 AAC 音轨，请改用云端导出。");
     }
     const audioOptions = {
       codec: "aac" as const,
@@ -451,15 +451,15 @@ const mediabunnyAudioSwapRuntime: KirakaraAudioSwapRuntime = {
         .join(", ");
       throw new Error(
         reasons
-          ? `无法复用已生成的视频画面：${reasons}`
-          : "无法读取已生成的视频画面，请改用云端导出",
+          ? `无法复用已生成的视频画面：${reasons}。`
+          : "无法读取已生成的视频画面，请改用云端导出。",
       );
     }
     if (
       !audioConversion.isValid ||
       !audioConversion.utilizedTracks.some((track) => track.type === "audio")
     ) {
-      throw new Error("当前浏览器无法将替换音轨编码为 AAC，请使用云端导出。");
+      throw new Error("当前浏览器无法将替换音轨编码为 AAC，请改用云端导出。");
     }
 
     let videoProgress = 0;

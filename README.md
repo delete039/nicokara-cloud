@@ -1,34 +1,34 @@
 # ニコカラ自动生成器 Cloud
 
-在浏览器中上传 MV 和日语歌词，自动完成歌声识别、假名注音、Mora 时间轴、Kirakara 逐字字幕以及 ON VOCAL / OFF VOCAL 视频导出。
+上传原版 MV 和日语歌词，在浏览器中完成读音确认、时间轴精修与字幕样式调整，并导出支持 `ON VOCAL` 与 `OFF VOCAL` 的 Kirakara 逐字高亮视频。
 
-> 当前版本：`v4.13`。版本历史和后续更新规则见 [版本历史](./docs/releases/VERSION_HISTORY.md) 与 [项目开发标准](./docs/development/PROJECT_STANDARDS.md)。
+> 当前版本：`v4.13`。版本映射与开发规范见 [版本历史](./docs/releases/VERSION_HISTORY.md) 和 [项目开发与版本标准](./docs/development/PROJECT_STANDARDS.md)。
 
-## 项目能做什么
+## 主要功能
 
-- 选择常见视频格式（MP4、MOV、M4V、MKV、WebM、AVI、WMV、FLV、MPEG、TS、3GP、OGV），粘贴歌词或上传 UTF-8 `TXT` / `LRC` 文件。
-- 服务器先整理歌词读音，在 `READING_REVIEW_REQUIRED` 阶段等待用户确认或修正假名。
-- 自动生成 Mora 级时间轴、Ruby 假名和 Kirakara 双行逐字高亮字幕。
-- 浏览器支持时优先提取音频，只上传音频和歌词；不支持时改用可恢复的完整视频分片上传。
-- 在结果页预览视频，编辑行、词和 Mora 时间，调整字幕样式，并自动保存草稿。
-- 每个任务分别提供 `ON VOCAL` 和 `OFF VOCAL` 的本地导出与云端导出。
-- 支持失败重试、排队取消、断点续传、提交幂等恢复和管理员队列监控。
+- **多格式视频与歌词导入**：支持常见视频格式（MP4、MOV、M4V、MKV、WebM、AVI、WMV、FLV、MPEG、TS、3GP、OGV），支持直接粘贴歌词或导入 UTF-8 编码的 `TXT` 和 `LRC` 文件。
+- **读音确认**：服务器先整理歌词分词与读音，在 `READING_REVIEW_REQUIRED` 阶段暂停，供你确认或修正每个词的假名。
+- **高精度时间轴与逐字字幕**：自动生成 Mora 级时间轴、汉字假名注音（Ruby）、可选双注音（假名与罗马音）及 Kirakara 双行逐字高亮字幕。
+- **浏览器音频优先路径**：当浏览器支持本地提取音频时，原视频保留在当前设备，仅上传音频与歌词；否则自动切换为可断点续传的完整视频分片上传。
+- **在线预览与微调**：在任务页实时预览逐字字幕，按行、词元和 Mora 调整时间轴，自定义字幕样式，并自动将草稿存储到浏览器和云端。
+- **双模式本地与云端导出**：每个任务均提供 `ON VOCAL` 和 `OFF VOCAL` 两个版本的本地导出与云端导出。
+- **可靠的任务管理**：支持失败重试、退出排队、取消处理、断点续传、幂等恢复以及管理员队列监控与结构化日志。
 
-## 先了解这些边界
+## 使用边界
 
-- 视频入口接受常见容器并要求视频包含可正常读取的音轨，默认上限为 `1 GiB`；歌词上限为 `1 MiB`。最终导出统一为 MP4。
-- 浏览器音频优先路径的本地媒体阈值约为 `300 MiB`。超过该阈值仍可提交，但会上传完整视频。
-- 服务端音频入口默认上限为 `256 MiB`；浏览器提取的音频使用 8 MiB 分片上传。
-- 浏览器的 `LOCAL` 完整本地推理接口尚未完成真实 UVR/CTC 模型适配，当前不要把它当作可用的离线推理方案。
-- `AUDIO_ONLY` 只是不上传原视频，识别、注音和对齐仍由服务器完成；服务器生成字幕产物后停止，不会自动合成视频。
-- 本地视频导出依赖 WebCodecs、H.264 和 AAC。最新版桌面 Chrome 或 Edge 最稳定；Safari/iOS 能力不足时请使用云端渲染。
-- 第一次任务可能下载 Whisper、UVR、MMS_FA 等模型，CPU 环境会明显较慢。Yohane 源码和模型不随仓库提供，缺少时会自动降级。
+- **文件大小与音轨要求**：视频默认上限为 `1 GiB`，需包含可正常读取的音轨；歌词默认上限为 `1 MiB`。最终导出的视频统一封装为 MP4。
+- **浏览器音频优先阈值**：本地音频提取路径的素材上限为 `300 MiB`。超过该大小的文件仍可提交，但会上传完整视频。
+- **分片与音频上限**：服务端音频入口默认上限为 `256 MiB`。新创建的上传会话使用 `512 KiB` 分片；已有的 `8 MiB` 历史会话仍按原分片边界续传。
+- **完全本地推理状态**：`LOCAL` 路径尚未接入真实 UVR 与 CTC 浏览器模型，请勿将其视为可用的离线推理方案。
+- **仅上传音频行为**：`AUDIO_ONLY` 路径只省去原视频上传，歌声分析、读音整理与时间轴对齐仍由服务器完成；服务器生成字幕产物后即停止，不会自动合成视频。
+- **本地视频导出要求**：本地导出依赖 WebCodecs、H.264 与 AAC。建议使用最新版桌面 Chrome 或 Edge；当 Safari 或 iOS 浏览器不支持所需编码能力时，请改用云端导出。
+- **首次运行与模型依赖**：首次执行任务可能会下载 Whisper、UVR 或 `MMS_FA` 模型，在纯 CPU 环境下耗时较长。仓库不随源码分发 Yohane 源码与权重，缺少相关文件时会自动切换备用对齐引擎。
 
 ## 快速开始
 
-### Docker Compose
+### 使用 Docker Compose 启动
 
-准备 Docker Desktop 和 Compose 后，在项目根目录执行：
+安装 Docker Desktop 和 Docker Compose 后，在项目根目录运行：
 
 ~~~bash
 git clone https://github.com/delete039/nicokara-cloud.git
@@ -36,85 +36,89 @@ cd nicokara-cloud
 docker compose up --build
 ~~~
 
-启动完成后访问：
+服务启动后，在浏览器中打开以下地址：
 
 | 服务 | 地址 |
 | --- | --- |
-| 前端 | <http://localhost:3000> |
-| FastAPI OpenAPI | <http://localhost:8000/docs> |
-| ReDoc | <http://localhost:8000/redoc> |
+| 网页前端 | <http://localhost:3000> |
+| FastAPI OpenAPI 文档 | <http://localhost:8000/docs> |
+| ReDoc 接口文档 | <http://localhost:8000/redoc> |
 | 健康检查 | <http://localhost:8000/health> |
 
-首次构建和首次任务会下载依赖及模型，请保留模型缓存卷。普通停止使用：
+首次构建与首次处理会下载依赖和模型，请保留模型缓存卷。停止服务请运行：
 
 ~~~bash
 docker compose down
 ~~~
 
-不要把 `docker compose down -v` 当作普通停止命令，它会删除 SQLite 和模型缓存卷。
+请勿将 `docker compose down -v` 用作常规停止命令，该参数会删除 SQLite 数据库卷与模型缓存卷。
 
-### GPU 对齐
+### 启用 GPU 加速对齐
 
-宿主机已配置 Docker GPU 支持时，可以使用 CUDA 版 Torch 和 FA-Kara：
+若宿主机已配置 NVIDIA 容器运行时，可使用 CUDA 版本的 PyTorch 与 FA-Kara：
 
 ~~~bash
 docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
 ~~~
 
-该覆盖文件将 `NICOKARA_FA_KARA_DEVICE` 设为 `cuda`，并要求可用的 NVIDIA GPU。没有 GPU 时直接使用默认 CPU 配置即可。
+该配置会将 `NICOKARA_FA_KARA_DEVICE` 设为 `cuda`。如果没有可用的 NVIDIA GPU，直接使用默认 CPU 配置即可。
 
-### 开发热更新
+### 开发模式热更新
 
-开发配置会把源代码挂载到容器，并启用前后端热更新：
+开发配置会将本地源码挂载到容器，并启用前后端热更新：
 
 ~~~bash
 docker compose -f docker-compose.dev.yml up --build
 ~~~
 
-代码修改后通常不需要重新构建；修改依赖文件、Dockerfile 或锁文件后再加上 `--build`。
+常规源码修改无需重新构建镜像；仅在变更依赖声明、锁文件或 `Dockerfile` 后添加 `--build`。
 
-## 使用流程
+## 工作流程
 
-### 提交素材
+### 1. 提交素材
 
-1. 选择一个常见格式的视频，确保视频包含可播放的音轨。
-2. 粘贴歌词，或选择一个 UTF-8 的 `TXT` / `LRC` 文件。通常每句歌词单独一行。
-3. 如需继续编辑已有结果，可额外导入本站导出的调整后注音 JSON、Mora 时间轴 JSON 或 ASS 字幕。最多导入 3 个文件，每个不超过 4 MiB。
-4. 提交任务并保持页面打开，直到进入任务状态页。上传队列会显示位置，上传可以暂停、取消和恢复。
+1. 选取包含可用音轨的视频文件。
+2. 粘贴歌词，或选取 UTF-8 编码的 `TXT` 或 `LRC` 文件（建议每句歌词单独成行）。
+3. 如需基于已有成果继续修改，可额外导入本站导出的调整后注音 JSON、Mora 时间轴 JSON 或 ASS 字幕（最多 3 个文件，单个不超过 `4 MiB`）。
+4. 点按“提交生成任务”，保持页面打开直至自动跳转至任务状态页。上传排队期间会显示队列位置与前方任务进度，你可随时暂停、继续或取消上传。
 
-导入 ASS 会强制使用完整视频上传并进入云端渲染；只导入注音或时间轴数据时，仍可能使用音频优先路径。
+导入 ASS 字幕时会强制上传完整视频并进入云端渲染；仅导入注音或时间轴数据时，仍可走浏览器音频优先路径。
 
-首页固定以 `ON VOCAL` 和 `auto` 流程创建任务。视频完成后，在结果页分别准备 ON VOCAL 和 OFF VOCAL 版本，不需要重复识别和对齐。
+首页默认以 `ON VOCAL` 与 `auto` 对齐模式创建任务。生成时间轴后，你可以在任务页分别导出 `ON VOCAL` 与 `OFF VOCAL` 版本，无需重复识别和对齐。
 
-### 处理和确认
+### 2. 确认假名注音与等待处理
 
-服务器会先处理歌词读音。遇到 `READING_REVIEW_REQUIRED` 时，逐词确认或修改假名后再继续时间轴对齐。对齐主流程会优先使用可用的 Yohane 资源，随后使用 FA-Kara/TorchAudio `MMS_FA`，失败或不可用时回退到内置 Whisper 时间轴，并在任务产物和管理员日志中记录实际引擎。
+服务器整理歌词读音后会暂停在 `READING_REVIEW_REQUIRED` 阶段。逐项核对或修改假名，然后点按“存储注音并开始对齐”。
 
-任务失败可以重新入队，排队或处理中的任务可以取消。已完成任务重新打开注音审核后，时间轴、字幕和视频会按新的读音重新生成。
+对齐引擎会按优先级尝试可用的 Yohane 资源与 FA-Kara / TorchAudio `MMS_FA`；若主引擎不可用或未通过质量检查，则自动切换至内置 Whisper 对齐器，并在任务产物与管理员日志中记录实际使用的引擎。
 
-### 预览和编辑
+排队或处理中的任务可以随时取消，失败的任务支持重新加入队列。已完成任务仍可返回修改假名注音，提交后会按新读音重新生成时间轴、字幕和视频。
 
-有时间轴的任务可以在浏览器中：
+### 3. 预览与调整
 
-- 播放逐字高亮字幕，按句定位、循环试听和调整播放速度。
-- 修改行、词和 Mora 的起止时间，使用撤销和重做。
-- 调整字体、字号、注音大小与偏移、颜色、描边、阴影以及上下行位置。
-- 将时间轴和注音修改自动保存到云端，同时保留浏览器草稿。
+生成时间轴后，你可以在任务页完成以下操作：
 
-`AUDIO_ONLY` 任务的原视频只保存在当前浏览器内存中。刷新或重新打开结果页后，需要重新选择同一个视频文件才能继续预览和本地导出。
+- 实时播放逐字高亮字幕，支持按句定位、单句循环试听和调整播放倍速。
+- 通过拖动、键盘方向键或数值输入微调歌词行、词元和 Mora 的起止时间，支持撤销与重做。
+- 自定义字幕预设、字体、字号、注音位置、颜色、描边、阴影和画面安全边距。
+- 自动将时间轴与注音修改存储到浏览器草稿和云端草稿。
 
-### 导出结果
+采用 `AUDIO_ONLY` 路径时，原视频仅保留在当前浏览器内存中。刷新或重新打开任务页后，重新选取同一个原视频文件即可恢复预览与本地导出。
 
-每个任务都有独立的 ON VOCAL 和 OFF VOCAL 导出区域：
+### 4. 导出结果
 
-| 方式 | ON VOCAL | OFF VOCAL |
+任务页为 `ON VOCAL` 与 `OFF VOCAL` 分别提供本地导出和云端导出：
+
+| 导出方式 | ON VOCAL | OFF VOCAL |
 | --- | --- | --- |
-| 本地导出 | 复用当前设备上的原视频和原音轨，不重新上传视频 | 先从服务器准备 UVR 伴奏，再由浏览器替换音轨并导出 |
-| 云端导出 | 重新上传原视频，服务器按当前时间轴和样式嵌字编码 | 重新上传原视频并使用服务器生成的伴奏编码 |
+| 本地导出 | 直接使用当前设备上的原视频与原音轨，无需重新上传 | 先由服务器准备并下载 UVR 伴奏，再在浏览器中替换音轨并导出 |
+| 云端导出 | 上传原视频，由服务器按当前时间轴与样式嵌字编码 | 上传原视频，并使用服务器生成的伴奏完成嵌字编码 |
 
-本地导出使用 Mediabunny、Canvas 和 WebCodecs，桌面目标为 `1080p/30`，移动端目标为 `720p/30`。浏览器不支持 H.264 或 AAC 时仍可预览，但应改用云端渲染。云端渲染只重新嵌字和编码，不会重新识别或对齐歌词。
+本地导出基于 Mediabunny、Canvas 与 WebCodecs 实现，桌面端目标规格为 `1080p/30`，移动端为 `720p/30`。同一批视频、时间轴与样式下，两个版本采用串联导出：首个版本完整生成字幕画面，另一个版本直接复用该画面并仅替换音轨。
 
-完整视频任务可以下载原始识别数据、处理后歌词、时间轴、ASS 字幕和 Kirakara `.krl` 工程；有时间轴的任务都可以单独导出调整后的注音、时间轴和 ASS。
+若浏览器不支持 H.264 或 AAC 编码，你仍可在线预览并使用云端导出。云端导出仅依据已确认的时间轴与字幕样式执行嵌字编码，不会重新识别或对齐歌词。
+
+完整视频任务可下载原始歌声识别数据、歌词处理数据、时间轴、ASS 字幕和 Kirakara 工程（`.krl`）；所有已生成时间轴的任务均可导出调整后的注音、时间轴、ASS 字幕及 `.krl` 工程。
 
 ## 浏览器自动选路
 
@@ -122,71 +126,72 @@ docker compose -f docker-compose.dev.yml up --build
 常见视频格式 + 歌词
    |
    v
-浏览器能力检查
+浏览器能力检测
    |
-   +-- AUDIO_ONLY：Mediabunny 提取 M4A，按 8 MiB 分片上传音频和歌词
+   +-- AUDIO_ONLY：Mediabunny 提取 M4A，分片上传音频与歌词
    |
-   +-- REMOTE_VIDEO：按 8 MiB 分片上传完整视频和歌词
+   +-- REMOTE_VIDEO：分片上传完整视频与歌词
           |
           v
-     后端队列和处理流水线
+     服务端队列与处理流水线
           |
           v
-   注音确认 -> 对齐 -> Mora / ASS / KRL
+   确认假名注音 -> 时间轴对齐 -> Mora / ASS / KRL
           |
-          +-- 浏览器本地预览和导出
-          +-- 云端 Kirakara 嵌字和 FFmpeg 编码
+          +-- 浏览器本地预览与导出
+          +-- 云端 Kirakara 嵌字与 FFmpeg 编码
 ~~~
 
-音频和视频分片都支持断点续传，单片网络失败最多自动重试 3 次。上传使用 `client_submission_id` 幂等；连接在任务创建后中断时，页面会尝试找回原任务，而不是重复创建。
-音频上传开始后如果服务器拒绝，不会再次自动上传完整视频；只有浏览器提取音频失败时才会回退到完整视频路径。
+音频与视频分片均支持断点续传，单片传输失败最多自动重试 3 次。上传通过 `client_submission_id` 保证幂等性；若任务创建后连接中断，页面会自动找回原任务而非重复创建。
 
-## 处理流水线
+仅在浏览器本地提取音频失败时，系统才会自动回退至完整视频上传；音频上传开始后若遭服务端拒绝，页面会直接显示错误原因，不会再次上传完整视频。
 
-实际步骤会根据输入模式和对齐器选择分支。高精度直对齐可以跳过 Whisper；OFF VOCAL 或需要人声 stem 时才会运行 UVR：
+## 服务端处理流程
+
+服务端会根据输入模式与对齐引擎状态动态选择执行分支。高精度直对齐可跳过 Whisper 转录；仅在需要人声分离或准备 `OFF VOCAL` 伴奏时运行 UVR：
 
 ~~~text
-FFmpeg 音频处理
+FFmpeg 音频预处理
    |
    +-- 按需：MDX / UVR 分离人声与伴奏
-   +-- 按需：faster-whisper 歌声识别
+   +-- 按需：faster-whisper 歌声分析
    |
    v
-Janome / pykakasi / alkana 日语读音处理
-   -> Yohane / FA-Kara MMS_FA / Whisper 回退对齐
+Janome / pykakasi / alkana 日语读音整理
+   -> Yohane / FA-Kara MMS_FA / Whisper 对齐
    -> Mora 时间轴与 Kirakara ASS
    -> 浏览器本地导出或 FFmpeg 云端渲染
 ~~~
 
-默认后端使用 `faster-whisper`、`audio-separator` 的 `UVR_MDXNET_KARA_2.onnx`、TorchAudio `MMS_FA`、FFmpeg、Janome、pykakasi 和 alkana。配置 `DEEPSEEK_API_KEY`（Docker Compose）或 `NICOKARA_DEEPSEEK_API_KEY`（直接运行后端）后，可以启用 DeepSeek 读音复核；不配置时使用本地读音处理器。
+默认后端集成 `faster-whisper`、`audio-separator`（`UVR_MDXNET_KARA_2.onnx`）、TorchAudio `MMS_FA`、FFmpeg、Janome、pykakasi 与 alkana。配置 `DEEPSEEK_API_KEY`（Docker Compose）或 `NICOKARA_DEEPSEEK_API_KEY`（直接运行后端）后可启用 DeepSeek 读音复核；未配置时自动使用本地读音处理器。
 
 ## 配置
 
-后端设置使用 `NICOKARA_` 前缀，完整变量和默认值见 [.env.example](./.env.example)。Docker Compose 还会把根目录 `.env` 中的部分变量映射到容器。
+后端环境变量统一以 `NICOKARA_` 为前缀，完整列表与默认值见 [.env.example](./.env.example)。使用 Docker Compose 时，根目录 `.env` 中的常用变量会自动映射至容器。
 
-常用配置如下：
+常用配置项如下：
 
-| 配置 | 默认值 | 用途 |
+| 配置项 | 默认值 | 说明 |
 | --- | --- | --- |
-| `NICOKARA_ADMIN_TOKEN` | 空 | 管理员页面和管理 API 的 Bearer Token；为空时管理接口不可用 |
-| `NICOKARA_FA_KARA_ENABLED` | `true` | 启用 FA-Kara/MMS_FA 主对齐器 |
-| `NICOKARA_FA_KARA_DEVICE` | `cpu`（Compose）/ `auto`（直接运行） | `auto`、`cpu` 或 `cuda` |
-| `NICOKARA_FA_KARA_TIMEOUT_SECONDS` | `600` | MMS_FA 单次对齐超时 |
-| `NICOKARA_YOHANE_ENABLED` | `true` | Yohane 资源存在时允许优先使用 |
-| `NICOKARA_JOB_RETENTION_HOURS` | `24` | 任务文件和结果的默认保留时间 |
+| `NICOKARA_ADMIN_TOKEN` | 空 | 管理员页面与管理 API 的 Bearer 令牌；留空时禁用管理接口 |
+| `NICOKARA_FA_KARA_ENABLED` | `true` | 是否启用 FA-Kara / `MMS_FA` 主对齐器 |
+| `NICOKARA_FA_KARA_DEVICE` | `cpu`（Compose） / `auto`（直接运行） | 对齐运行设备：`auto`、`cpu` 或 `cuda` |
+| `NICOKARA_FA_KARA_TIMEOUT_SECONDS` | `600` | `MMS_FA` 单次对齐超时时间（秒） |
+| `NICOKARA_YOHANE_ENABLED` | `true` | 当 Yohane 资源就绪时是否优先使用 |
+| `NICOKARA_JOB_RETENTION_HOURS` | `24` | 任务文件与导出产物的默认保留时长（小时） |
 | `NICOKARA_LOG_LEVEL` | `INFO` | 控制台日志级别 |
 | `NICOKARA_EVENT_LOG_LEVEL` | `INFO` | 管理事件日志级别 |
 
-Yohane 不随仓库提供。Docker Compose 默认只读挂载：
+Yohane 源码与模型权重不随仓库提供。Docker Compose 默认以只读方式挂载以下路径：
 
 ~~~text
 ./models/yohane/FA-Kara  -> /app/models/yohane/FA-Kara
 ./models/yohane/model    -> /app/models/yohane/model
 ~~~
 
-可以通过 `NICOKARA_YOHANE_SOURCE_HOST_DIR` 和 `NICOKARA_YOHANE_MODEL_HOST_DIR` 更换宿主机目录。缺少必要文件、模型加载失败或对齐超时时，会自动使用备用引擎。
+你可以通过 `NICOKARA_YOHANE_SOURCE_HOST_DIR` 与 `NICOKARA_YOHANE_MODEL_HOST_DIR` 自定义宿主机路径。若缺少必要文件、模型加载失败或对齐超时，系统会自动切换至备用引擎。
 
-worker 数量在 [backend/config/workers.toml](./backend/config/workers.toml) 中配置：
+处理工作进程数量在 [backend/config/workers.toml](./backend/config/workers.toml) 中配置：
 
 ~~~toml
 [processing]
@@ -194,35 +199,35 @@ worker_count = 3
 reload_interval_seconds = 1.0
 ~~~
 
-默认资源保护包括：每客户端最多 2 个活动任务、最多 4 个内存等待任务、最多 32 个活动任务、最多 32 个上传会话、默认 1 个并行上传槽，并要求至少保留 2 GiB 空闲磁盘。
+默认资源保护上限：每个客户端最多 2 个活动任务、内存队列最多 4 个待处理任务、全站最多 32 个活动任务、最多 32 个上传会话、默认 1 个并行上传名额，且至少保留 `2 GiB` 可用磁盘空间。
 
-## API 和管理员入口
+## API 与管理监控
 
-API 默认前缀为 `/api/v1`，运行后可直接打开 [OpenAPI 文档](http://localhost:8000/docs) 查看请求和响应模式。
+服务端 API 默认前缀为 `/api/v1`。服务运行后，前往 [OpenAPI 文档](http://localhost:8000/docs) 可查看完整的请求与响应结构。
 
-| 能力 | 入口 |
+| 功能模块 | 接口路径 |
 | --- | --- |
-| 上传队列和可恢复视频分片 | `/upload-tickets` |
-| 任务创建、状态、取消和重试 | `/jobs`、`/jobs/{job_id}` |
-| 注音、时间轴、ASS、KRL 和视频产物 | `/jobs/{job_id}/readings`、`timeline`、`subtitle`、`exports/*`、`download` |
+| 上传排队与可恢复视频分片 | `/upload-tickets` |
+| 任务创建、状态查询、取消与重试 | `/jobs`、`/jobs/{job_id}` |
+| 注音、时间轴、ASS、KRL 与视频产物 | `/jobs/{job_id}/readings`、`timeline`、`subtitle`、`exports/*`、`download` |
 | 浏览器音频优先上传 | `/browser/audio-uploads`、`/browser/audio-jobs` |
-| 已有任务的云端渲染 | `/browser/jobs/{job_id}/cloud-render` |
+| 已有任务的云端导出 | `/browser/jobs/{job_id}/cloud-render` |
 | 页面访问统计 | `/analytics/pageview` |
-| 管理监控、日志和任务时间线 | `/admin/overview`、`/admin/queue-health`、`/admin/logs`、`/admin/jobs/{job_id}/timeline` |
+| 管理监控、结构化日志与任务时间线 | `/admin/overview`、`/admin/queue-health`、`/admin/logs`、`/admin/jobs/{job_id}/timeline` |
 
-管理员 API 使用：
+调用管理员 API 示例：
 
 ~~~bash
 curl -H "Authorization: Bearer $NICOKARA_ADMIN_TOKEN" http://localhost:8000/api/v1/admin/overview
 ~~~
 
-管理页面位于 <http://localhost:3000/admin>，结构化日志页面位于 <http://localhost:3000/admin/logs>。日志会记录队列、worker、处理阶段、降级和失败原因，并对歌词、凭据、Token、Cookie、签名 URL 和完整本地路径进行脱敏。
+管理员监控页面位于 <http://localhost:3000/admin>，结构化日志页面位于 <http://localhost:3000/admin/logs>。日志会记录队列状态、工作进程、处理阶段、模型降级与错误原因，并自动对歌词内容、凭据、令牌、Cookie、签名 URL 与本地绝对路径执行脱敏处理。
 
-## 直接开发运行
+## 本地开发
 
-Docker 是默认开发方式。需要直接运行时，要求 Python `>=3.11`、Node.js `>=22.13.0` 和可从 `PATH` 调用的 FFmpeg。
+推荐使用 Docker Compose 作为默认开发环境。如需在宿主机直接运行，请先安装 Python `>=3.11`、Node.js `>=22.13.0` 以及可从 `PATH` 调用的 FFmpeg。
 
-### 后端
+### 启动后端
 
 ~~~bash
 cd backend
@@ -232,15 +237,15 @@ python -m pip install -e ".[ai,dev]"
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ~~~
 
-PowerShell 激活虚拟环境时使用：
+在 Windows PowerShell 中激活虚拟环境：
 
 ~~~powershell
 ./.venv/Scripts/Activate.ps1
 ~~~
 
-### 前端
+### 启动前端
 
-在另一个终端执行：
+在新的终端窗口中运行：
 
 ~~~bash
 cd frontend
@@ -248,9 +253,9 @@ npm ci
 NEXT_PUBLIC_API_URL=/api/v1 npm run dev -- --hostname 0.0.0.0 --port 3000
 ~~~
 
-开发服务器会把 `/api` 代理到 `http://127.0.0.1:8000`。需要其他后端地址时设置 `NICOKARA_DEV_API_ORIGIN`。开发和 standalone 构建会发送 COOP/COEP 响应头，以支持跨源隔离相关的浏览器媒体能力。
+开发服务器默认将 `/api` 请求代理至 `http://127.0.0.1:8000`。如需连接其他后端地址，请设置 `NICOKARA_DEV_API_ORIGIN`。开发服务与 standalone 生产构建均会自动下发 COOP/COEP 响应头，以启用跨源隔离相关的浏览器媒体能力。
 
-## 测试和代码检查
+## 测试与构建
 
 ~~~bash
 cd backend
@@ -263,46 +268,49 @@ npm run typecheck
 npm run build
 ~~~
 
-前端 `npm run build` 会先执行类型检查，再生成 standalone 构建产物。
+运行 `npm run build` 时会先执行 TypeScript 类型检查，随后生成用于部署的 standalone 产物。
 
-## 数据目录和项目结构
+## 数据存储与目录结构
 
-Docker Compose 默认把以下内容持久化：
+Docker Compose 默认持久化以下数据与模型缓存：
 
-| 内容 | 容器位置 | 宿主机或卷 |
+| 数据内容 | 容器路径 | 宿主机路径或数据卷 |
 | --- | --- | --- |
-| SQLite | `/app/backend/data/nicokara.sqlite3` | `backend-data` 卷 |
-| 任务输入、中间文件和结果 | `/app/storage/jobs` | `./storage/jobs` |
-| Whisper / Hugging Face 缓存 | `/root/.cache/huggingface` | `whisper-cache` 卷 |
-| MMS / Torch 缓存 | `/root/.cache/torch` | `mms-model-cache` 卷 |
+| SQLite 数据库 | `/app/backend/data/nicokara.sqlite3` | `backend-data` 卷 |
+| 任务输入、中间文件与导出结果 | `/app/storage/jobs` | `./storage/jobs` |
+| Whisper / Hugging Face 模型缓存 | `/root/.cache/huggingface` | `whisper-cache` 卷 |
+| MMS / PyTorch 模型缓存 | `/root/.cache/torch` | `mms-model-cache` 卷 |
 | UVR 模型缓存 | `/app/models/audio-separator` | `mdx-model-cache` 卷 |
 
 ~~~text
 nicokara-cloud/
-|-- frontend/                 前端页面、浏览器媒体处理、预览和测试
-|-- backend/                  FastAPI、任务队列、对齐、字幕和测试
-|-- backend/config/           worker 配置
-|-- storage/jobs/             任务文件和视频结果，不提交到 Git
-|-- models/                   本地模型目录，不提交到 Git
-|-- release/                  生产部署和发布包脚本
-|-- docs/                     部署、架构、评测、审计和路线图文档
-|-- docker-compose*.yml       生产、开发和 GPU 配置
-+-- .env.example              环境变量示例
+|-- frontend/                 前端页面、浏览器媒体处理、预览器与测试
+|-- backend/                  FastAPI 服务、任务队列、对齐引擎、字幕模块与测试
+|-- backend/config/           处理工作进程配置
+|-- storage/jobs/             任务文件与导出视频（不纳入 Git）
+|-- models/                   本地模型文件（不纳入 Git）
+|-- release/                  发布校验、打包与生产部署脚本
+|-- docs/                     架构、部署、开发规范、质量评测与路线图文档
+|-- docker-compose*.yml       生产、开发与 GPU 容器编排配置
++-- .env.example              环境变量配置示例
 ~~~
 
-## 部署和进一步阅读
+## 延伸阅读
 
-- [本地构建与无 Docker 部署](./docs/deployment/DEPLOYMENT_LOCAL_BUILD.md)：生产构建、发布包、Nginx、systemd、升级和回滚。
-- [浏览器处理契约](./docs/architecture/MOBILE_BROWSER_PROCESSING.md)：自动选路、音频分片协议、浏览器能力边界和本地导出设计。
-- [对齐基准](./docs/quality/ALIGNMENT_BENCHMARK.md)：固定歌曲集的准确率、耗时和内存统计工具。
-- [FA-Kara 接入审计](./docs/integrations/FA_KARA_INTEGRATION_AUDIT.md)：上游逻辑、许可、适配范围和回退策略。
-- [更新日志](./CHANGELOG.md)：已经完成并验证的主要改动。
-- [路线图](./docs/planning/ROADMAP.md)：尚未实现的计划。
-- [第三方许可](./THIRD_PARTY_NOTICES.md) 和 [项目许可证](./LICENSE)。
+- [本地构建与无 Docker 部署](./docs/deployment/DEPLOYMENT_LOCAL_BUILD.md)：生产构建、发布包打包、Nginx、systemd、升级与回滚流程。
+- [上传与发布路径恢复指南](./docs/deployment/UPLOAD_RECOVERY.md)：慢网分片续传、不可变发布目录与故障排查流程。
+- [浏览器本地处理设计](./docs/architecture/MOBILE_BROWSER_PROCESSING.md)：自动选路策略、音频分片契约、能力边界与本地导出架构。
+- [双模型对齐运行约束](./docs/development/ALIGNMENT_RUNTIME.md)：Yohane 与 `MMS_FA` 分段声学推理、CTC 约束及验收标准。
+- [FA-Kara / MMS_FA 对齐基准](./docs/quality/ALIGNMENT_BENCHMARK.md)：固定日语歌曲集的误差、耗时与峰值内存评估工具。
+- [FA-Kara 接入完整性审计](./docs/integrations/FA_KARA_INTEGRATION_AUDIT.md)：上游实现核对、云端适配范围与降级策略。
+- [Kirakara Player 上游核对与引擎合并](./docs/integrations/KIRAKARA_PLAYER_AUDIT.md)：上游源码入库状态、解析器接入边界与 KRL 导出校验。
+- [更新日志](./CHANGELOG.md)：已完成并验证的版本变更记录。
+- [产品路线图](./docs/planning/ROADMAP.md)：产品定位、里程碑与后续规划。
+- [第三方许可声明](./THIRD_PARTY_NOTICES.md) 与 [项目许可证](./LICENSE)。
 
 ## 致谢
 
-- [Kirakara-Player](https://github.com/FMPeach/Kirakara-Player)：字幕布局、预览和浏览器渲染适配参考。
-- [FA-Kara](https://github.com/moriwx/FA-Kara)：歌词发音标记、非静音处理、MMS 强制对齐和时间回映射参考。
+- [Kirakara-Player](https://github.com/FMPeach/Kirakara-Player)：提供字幕布局、预览、KRL 解析与浏览器渲染适配参考。
+- [FA-Kara](https://github.com/moriwx/FA-Kara)：提供歌词发音标注、非静音检测、MMS 强制对齐与时间回映射参考。
 
-第三方版权和许可证以 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) 为准。
+第三方组件的版权与许可证详情以 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) 为准。

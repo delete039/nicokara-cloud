@@ -233,7 +233,7 @@ export function AdminLogsView({
             </div>
           </article>
         ))}
-        {response.items.length === 0 && <p className="p-12 text-center text-sm text-muted-foreground">没有符合条件的日志</p>}
+        {response.items.length === 0 && <p className="p-12 text-center text-sm text-muted-foreground">无符合条件的日志</p>}
       </div>
 
       <div className="flex items-center justify-between gap-4">
@@ -318,7 +318,7 @@ export function JobTimelineView({
             </article>
           </li>
         ))}
-        {response.items.length === 0 && <li className="py-12 text-sm text-muted-foreground">该任务没有符合条件的时间线事件</li>}
+        {response.items.length === 0 && <li className="py-12 text-sm text-muted-foreground">此任务没有符合条件的时间线事件</li>}
       </ol>
     </section>
   );
@@ -365,7 +365,7 @@ export default function AdminLogsPage() {
       }));
       setError(null);
     } catch (reason) {
-      setError(reason instanceof AdminApiError ? reason.message : "管理员日志读取失败。");
+      setError(reason instanceof AdminApiError ? reason.message : "无法读取管理员日志。");
       if (reason instanceof AdminApiError && reason.status === 401) {
         sessionStorage.removeItem(SESSION_TOKEN_KEY);
         setToken("");
@@ -391,7 +391,7 @@ export default function AdminLogsPage() {
       }));
       setError(null);
     } catch (reason) {
-      setError(reason instanceof AdminApiError ? reason.message : "任务时间线读取失败。");
+      setError(reason instanceof AdminApiError ? reason.message : "无法读取任务时间线。");
       if (reason instanceof AdminApiError && reason.status === 401) {
         sessionStorage.removeItem(SESSION_TOKEN_KEY);
         setToken("");
@@ -470,7 +470,7 @@ export default function AdminLogsPage() {
           <div><p className="text-xs text-muted-foreground">NICOKARA CLOUD</p><h1 className="text-xl font-bold">管理员日志</h1></div>
           <div className="flex gap-2">
             <ThemeToggle />
-            <label className="flex min-h-10 items-center gap-2 rounded-md border px-3 text-xs font-medium"><input type="checkbox" checked={autoRefresh} onChange={(event) => setAutoRefresh(event.target.checked)} />定时刷新</label>
+            <label className="flex min-h-10 items-center gap-2 rounded-md border px-3 text-xs font-medium"><input type="checkbox" checked={autoRefresh} onChange={(event) => setAutoRefresh(event.target.checked)} />自动刷新</label>
             <button type="button" title="立即刷新" aria-label="立即刷新" disabled={loading} onClick={() => timelineJobId ? void loadTimeline(token, timelineJobId, timelineRunId) : void loadLogs(token, filters, page)} className="focus-ring inline-flex size-10 items-center justify-center rounded-md border hover:bg-muted disabled:opacity-50"><RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} /></button>
             <button type="button" title="退出管理员日志" aria-label="退出管理员日志" onClick={logout} className="focus-ring inline-flex size-10 items-center justify-center rounded-md border hover:bg-muted"><LogOut className="size-4" /></button>
           </div>
@@ -495,7 +495,7 @@ export default function AdminLogsPage() {
               window.history.replaceState(null, "", window.location.pathname);
             }}
           />
-        ) : <div className="py-12 text-sm text-muted-foreground"><button type="button" onClick={() => { setTimelineJobId(""); window.history.replaceState(null, "", window.location.pathname); }} className="focus-ring mb-4 inline-flex min-h-10 items-center gap-2 text-primary"><ArrowLeft className="size-4" />返回日志列表</button><p>{loading ? "读取任务时间线" : "时间线暂不可用，请刷新重试。"}</p></div>
+        ) : <div className="py-12 text-sm text-muted-foreground"><button type="button" onClick={() => { setTimelineJobId(""); window.history.replaceState(null, "", window.location.pathname); }} className="focus-ring mb-4 inline-flex min-h-10 items-center gap-2 text-primary"><ArrowLeft className="size-4" />返回日志列表</button><p>{loading ? "正在读取任务时间线…" : "任务时间线暂不可用，请刷新重试。"}</p></div>
         ) : response ? (
           <AdminLogsView
             response={response}
@@ -528,9 +528,9 @@ export default function AdminLogsPage() {
             }}
           />
         ) : loading ? (
-          <div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><LoaderCircle className="size-5 animate-spin" />读取日志</div>
+          <div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><LoaderCircle className="size-5 animate-spin" />正在读取日志…</div>
         ) : (
-          <div className="py-24 text-center text-sm text-muted-foreground">日志尚未载入，请检查上方提示后重试。</div>
+          <div className="py-24 text-center text-sm text-muted-foreground">日志尚未加载，请检查上方提示后重试。</div>
         )}
       </div>
     </main>

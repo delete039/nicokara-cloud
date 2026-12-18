@@ -68,8 +68,8 @@ export function ThemeToggle() {
         className="min-h-10 appearance-none bg-transparent py-2 pl-2 pr-8 text-sm font-medium text-foreground outline-none"
       >
         <option value="system">跟随系统</option>
-        <option value="light">浅色主题</option>
-        <option value="dark">深色主题</option>
+        <option value="light">浅色</option>
+        <option value="dark">深色</option>
       </select>
       <ChevronDown className="pointer-events-none absolute right-2 size-4" aria-hidden="true" />
     </div>

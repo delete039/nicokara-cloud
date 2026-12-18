@@ -603,7 +603,7 @@ describe("KirakaraPreview browser behavior", () => {
   it("REQ-SET-03 restores preview lead to 100ms", async () => {
     await renderWorkbench("lead-default");
     fireEvent.change(screen.getByLabelText("复听提前量（ms）"), { target: { value: "250" } });
-    fireEvent.click(screen.getByRole("button", { name: "恢复默认值" }));
+    fireEvent.click(screen.getByRole("button", { name: "还原默认值" }));
     expect((screen.getByLabelText("复听提前量（ms）") as HTMLInputElement).value).toBe("100");
   });
 

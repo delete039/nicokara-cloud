@@ -21,15 +21,15 @@ describe("jobPresentation", () => {
 
     expect(jobPresentation("PROCESSING", "EXTRACTING_AUDIO")).toMatchObject({
       eyebrow: "音频准备",
-      title: "正在准备视频音轨",
-      progressLabel: "提取音频",
+      title: "正在提取视频音轨…",
+      progressLabel: "正在提取音频…",
       terminal: false,
       tone: "active",
     });
     expect(jobPresentation("PROCESSING", "REMOVING_VOCALS")).toMatchObject({
-      eyebrow: "人声处理",
-      title: "正在分离人声与伴奏",
-      progressLabel: "分离人声",
+      eyebrow: "人声分离",
+      title: "正在分离人声与伴奏…",
+      progressLabel: "正在分离人声…",
       terminal: false,
       tone: "active",
     });
@@ -46,44 +46,44 @@ describe("jobPresentation", () => {
       tone: "error",
     });
     expect(jobPresentation("PROCESSING", "TRANSCRIBING")).toMatchObject({
-      title: "正在分析歌声时间",
-      progressLabel: "分析歌声",
+      title: "正在分析歌声时间…",
+      progressLabel: "正在分析歌声…",
       terminal: false,
       tone: "active",
     });
     expect(jobPresentation("TRANSCRIBED", "TRANSCRIPTION_COMPLETE")).toMatchObject({
-      title: "歌声识别已完成",
-      progressLabel: "识别完成",
+      title: "歌声时间分析已完成",
+      progressLabel: "识别已完成",
       terminal: true,
       tone: "success",
     });
     expect(jobPresentation("PROCESSING", "PROCESSING_LYRICS")).toMatchObject({
-      title: "正在整理歌词与注音",
-      progressLabel: "处理歌词",
+      title: "正在整理歌词与注音…",
+      progressLabel: "正在整理歌词…",
       terminal: false,
       tone: "active",
     });
     expect(
       jobPresentation("LYRICS_PROCESSED", "LYRIC_PROCESSING_COMPLETE"),
     ).toMatchObject({
-      title: "歌词与注音已处理",
-      progressLabel: "歌词处理完成",
+      title: "歌词与注音已整理",
+      progressLabel: "歌词已整理",
       terminal: true,
       tone: "success",
     });
     expect(
       jobPresentation("LYRICS_PROCESSED", "READING_REVIEW_REQUIRED"),
     ).toMatchObject({
-      title: "请先确认假名注音",
-      progressLabel: "等待注音确认",
+      title: "请确认假名注音",
+      progressLabel: "等待确认注音",
       terminal: true,
       tone: "pending",
     });
     expect(
       jobPresentation("LYRICS_PROCESSED", "READING_REVIEW_SAVING"),
     ).toMatchObject({
-      title: "正在保存假名注音",
-      progressLabel: "保存注音",
+      title: "正在存储假名注音…",
+      progressLabel: "正在存储注音…",
       terminal: false,
       tone: "active",
     });
@@ -93,14 +93,14 @@ describe("jobPresentation", () => {
       tone: "error",
     });
     expect(jobPresentation("PROCESSING", "ALIGNING")).toMatchObject({
-      title: "正在匹配歌词时间",
-      progressLabel: "对齐时间",
+      title: "正在匹配歌词时间…",
+      progressLabel: "正在对齐时间轴…",
       terminal: false,
       tone: "active",
     });
     expect(jobPresentation("ALIGNED", "ALIGNMENT_COMPLETE")).toMatchObject({
-      title: "歌词时间轴已完成",
-      progressLabel: "时间轴完成",
+      title: "歌词时间轴已生成",
+      progressLabel: "时间轴已生成",
       terminal: true,
       tone: "success",
     });
@@ -110,16 +110,16 @@ describe("jobPresentation", () => {
       tone: "error",
     });
     expect(jobPresentation("PROCESSING", "GENERATING_SUBTITLE")).toMatchObject({
-      title: "正在生成逐字高亮字幕",
-      progressLabel: "生成字幕",
+      title: "正在生成逐字高亮字幕…",
+      progressLabel: "正在生成字幕…",
       terminal: false,
       tone: "active",
     });
     expect(
       jobPresentation("SUBTITLE_GENERATED", "SUBTITLE_GENERATION_COMPLETE"),
     ).toMatchObject({
-      title: "字幕文件已生成",
-      progressLabel: "字幕生成完成",
+      title: "字幕文件已就绪",
+      progressLabel: "字幕已生成",
       terminal: true,
       tone: "success",
     });
@@ -129,8 +129,8 @@ describe("jobPresentation", () => {
       tone: "error",
     });
     expect(jobPresentation("PROCESSING", "RENDERING_VIDEO")).toMatchObject({
-      title: "正在合成最终视频",
-      progressLabel: "合成视频",
+      title: "正在合成视频…",
+      progressLabel: "正在合成视频…",
       terminal: false,
       tone: "active",
     });
@@ -138,18 +138,18 @@ describe("jobPresentation", () => {
       jobPresentation("COMPLETED", "VIDEO_RENDERING_COMPLETE"),
     ).toMatchObject({
       title: "ニコカラ视频已生成",
-      progressLabel: "处理完成",
+      progressLabel: "已完成",
       terminal: true,
       tone: "success",
     });
     expect(jobPresentation("FAILED", "RENDERING_VIDEO")).toMatchObject({
-      title: "视频渲染失败",
+      title: "视频导出失败",
       terminal: true,
       tone: "error",
     });
     expect(jobPresentation("CANCELED", "CANCELED_BY_USER")).toMatchObject({
-      eyebrow: "任务已取消",
-      title: "已停止生成",
+      eyebrow: "已取消",
+      title: "任务已停止",
       progressLabel: "已取消",
       terminal: true,
       tone: "canceled",
@@ -165,8 +165,8 @@ describe("jobPresentation", () => {
         "AUDIO_ONLY",
       ),
     ).toMatchObject({
-      title: "字幕已生成，视频仍在本机",
-      description: expect.stringContaining("重新选择原视频"),
+      title: "字幕已就绪，原视频保留在本机",
+      description: expect.stringContaining("重新选取原视频"),
       terminal: true,
       tone: "success",
     });
@@ -185,7 +185,7 @@ describe("jobPresentation", () => {
       jobPresentation("UPLOADED", "CLOUD_RENDER_QUEUED", "AUDIO_ONLY"),
     ).toMatchObject({
       title: "Kirakara 视频正在排队",
-      progressLabel: "等待云端渲染",
+      progressLabel: "等待云端导出",
       terminal: false,
       tone: "pending",
     });
@@ -218,7 +218,7 @@ describe("jobPresentation", () => {
     const presentation = jobPresentation("PROCESSING", "RENDERING_VIDEO");
 
     expect(presentation.description).toContain("服务器");
-    expect(presentation.description).toContain("耗时较长");
+    expect(presentation.description).toContain("耗时可能较长");
     expect(presentation.description).not.toContain("FFmpeg");
     expect(presentation.progressLabel).not.toContain("RENDERING_VIDEO");
   });

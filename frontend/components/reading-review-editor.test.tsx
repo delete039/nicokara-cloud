@@ -33,8 +33,8 @@ describe("ReadingReviewEditor", () => {
     expect(html).toContain("君は");
     expect(html).toContain('value="くん"');
     expect(html).toContain('value="は"');
-    expect(html).toContain("保存注音并开始对齐");
-    expect(html).toContain("修改会自动保存在此浏览器");
+    expect(html).toContain("存储注音并开始对齐");
+    expect(html).toContain("修改会自动存储在此浏览器中");
     expect(html).not.toContain("设置时间轴");
   });
 
@@ -97,7 +97,7 @@ describe("ReadingReviewEditor", () => {
     );
 
     expect(html).toContain('role="alert"');
-    expect(html).toContain("请确认将外来语注音为假名");
+    expect(html).toContain("请核对外来语与数字的假名读音");
     expect(html).toContain('aria-invalid="true"');
     expect(html).toContain("LOVE → らぶ");
   });
@@ -129,8 +129,8 @@ describe("ReadingReviewEditor", () => {
       />,
     );
 
-    expect(html).toContain("请确认将外来语注音为假名");
-    expect(html).toContain("系统已提供默认读音");
+    expect(html).toContain("请核对外来语与数字的假名读音");
+    expect(html).toContain("系统已填写默认读音");
   });
 
   it("allows confirmation when a generated reading is left empty", () => {
@@ -155,7 +155,7 @@ describe("ReadingReviewEditor", () => {
       />,
     );
 
-    expect(html).toContain("留空将沿用系统生成的读音");
+    expect(html).toContain("留空时将沿用系统生成的读音");
     expect(html).not.toContain('<button type="button" disabled=""');
   });
 });

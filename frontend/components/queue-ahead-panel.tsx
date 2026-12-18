@@ -13,9 +13,9 @@ function entryLabel(entry: QueueAheadEntry, kind: "job" | "upload"): string {
   if (kind === "job") {
     return jobPresentation(entry.status, entry.stage ?? "").title;
   }
-  if (entry.status === "UPLOADING") return "正在上传";
-  if (entry.status === "READY") return "正在准备上传";
-  return "排队中";
+  if (entry.status === "UPLOADING") return "正在上传…";
+  if (entry.status === "READY") return "正在准备上传…";
+  return "等待中";
 }
 
 export function QueueAheadPanel({
@@ -30,7 +30,7 @@ export function QueueAheadPanel({
   return (
     <section className={className}>
       <p className="text-xs font-medium text-muted-foreground">
-        前面还有 {entries.length} 个任务
+        前方还有 {entries.length} 个任务
       </p>
       <ol className="mt-2 space-y-2">
         {visible.map((entry, index) => {
@@ -68,7 +68,7 @@ export function QueueAheadPanel({
         })}
       </ol>
       {hidden > 0 && (
-        <p className="mt-2 text-xs text-muted-foreground">还有 {hidden} 个任务</p>
+        <p className="mt-2 text-xs text-muted-foreground">另有 {hidden} 个任务</p>
       )}
     </section>
   );

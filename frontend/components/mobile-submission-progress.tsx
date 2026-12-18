@@ -4,25 +4,25 @@ import type { MobileSubmissionState } from "@/lib/mobile-submission";
 
 const STAGE_COPY = {
   EXTRACTING_AUDIO: {
-    title: "正在本地提取音频",
-    detail: "视频不会上传，请保持页面打开。",
+    title: "正在本地提取音频…",
+    detail: "原视频不会上传，请保持页面打开。",
   },
   UPLOADING_AUDIO: {
-    title: "正在上传音频",
+    title: "正在上传音频…",
     detail:
-      "音频分片发送，单片失败会自动重试；再次选择同一素材可从缺失分片继续。原始视频保留在此设备。",
+      "音频按分片上传，单片失败会自动重试；再次选取同一素材可从断点续传。原视频保留在当前设备。",
   },
   FALLBACK_VIDEO: {
-    title: "已切换完整视频上传",
-    detail: "当前音轨或浏览器不兼容本地提取，任务将使用原上传流程。",
+    title: "已切换为完整视频上传",
+    detail: "当前音轨或浏览器不支持本地提取音频，已自动改用完整视频上传。",
   },
   UPLOADING_VIDEO: {
-    title: "正在上传完整视频",
+    title: "正在上传完整视频…",
     detail: "本地音频提取不可用，正在使用兼容上传路径。",
   },
   COMPLETED: {
     title: "提交完成",
-    detail: "任务已创建，正在打开任务状态页。",
+    detail: "任务已创建，正在前往任务状态页…",
   },
 } satisfies Record<MobileSubmissionState["stage"], {
   title: string;

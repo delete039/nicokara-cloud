@@ -115,12 +115,12 @@ export function AdminDashboardView({
           <Activity className="size-5 text-primary" />
           <h2 id="runtime-heading" className="text-lg font-semibold">运行状态</h2>
         </div>
-        {!overview.runner.healthy && <p role="status" className="mt-3 flex items-start gap-2 border-l-4 border-destructive bg-destructive/5 p-3 text-sm text-destructive"><AlertTriangle className="mt-0.5 size-4 shrink-0" />处理服务异常，队列任务可能无法推进。请检查工作进程和最近心跳。</p>}
+        {!overview.runner.healthy && <p role="status" className="mt-3 flex items-start gap-2 border-l-4 border-destructive bg-destructive/5 p-3 text-sm text-destructive"><AlertTriangle className="mt-0.5 size-4 shrink-0" />处理服务异常，队列中的任务可能无法推进。请检查工作进程与最近心跳。</p>}
         <div className="mt-3 grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 lg:grid-cols-4">
           <div className="bg-card p-4">
-            <p className="text-xs text-muted-foreground">Worker</p>
+            <p className="text-xs text-muted-foreground">工作进程</p>
             <p className={`mt-2 font-semibold ${overview.runner.healthy ? "text-emerald-700 dark:text-emerald-300" : "text-destructive"}`}>
-              {overview.runner.healthy ? "Worker 正常" : "Worker 异常"}
+              {overview.runner.healthy ? "运行正常" : "状态异常"}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {overview.runner.alive_workers ?? 0} / {overview.runner.worker_count ?? 0} 存活
@@ -146,7 +146,7 @@ export function AdminDashboardView({
           心跳：{formatTime(overview.runner.last_heartbeat_at)} · 内存队列：{overview.runner.queued_in_memory ?? "-"}
           {overview.runner.queue_capacity != null && ` / ${overview.runner.queue_capacity}`}
         </p>
-        {overview.runner.accepting_jobs === false && overview.runner.healthy && <p className="mt-2 text-xs text-amber-800 dark:text-amber-300">调度缓冲区暂不可接收任务，待处理任务将等待后续调度。</p>}
+        {overview.runner.accepting_jobs === false && overview.runner.healthy && <p className="mt-2 text-xs text-amber-800 dark:text-amber-300">调度缓冲区暂不接收新任务，等待中的任务将在空位释放后继续调度。</p>}
       </section>
 
       <section className="order-4 min-w-0" aria-labelledby="upload-queue-heading">
@@ -174,7 +174,7 @@ export function AdminDashboardView({
                   </td>
                 </tr>
               ))}
-              {overview.upload_tickets.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">当前没有活跃上传</td></tr>}
+              {overview.upload_tickets.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">暂无活跃上传</td></tr>}
             </tbody>
           </table>
         </div>
@@ -211,7 +211,7 @@ export function AdminDashboardView({
                   </td>
                 </tr>
               ))}
-              {overview.jobs.length === 0 && <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">当前没有等待、处理或失败任务</td></tr>}
+              {overview.jobs.length === 0 && <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">暂无等待、处理中或失败的任务</td></tr>}
             </tbody>
           </table>
         </div>
@@ -259,7 +259,7 @@ export default function AdminPage() {
       setOverview(await getAdminOverview(adminToken));
       setError(null);
     } catch (reason) {
-      const message = reason instanceof AdminApiError ? reason.message : "后台监控刷新失败。";
+      const message = reason instanceof AdminApiError ? reason.message : "无法刷新监控数据。";
       setError(message);
       if (reason instanceof AdminApiError && reason.status === 401) {
         sessionStorage.removeItem(SESSION_TOKEN_KEY);
@@ -308,7 +308,7 @@ export default function AdminPage() {
       await action();
       await load(token);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "管理员操作失败。");
+      setError(reason instanceof Error ? reason.message : "操作未能完成。");
     } finally {
       setPendingAction(null);
     }
@@ -346,7 +346,7 @@ export default function AdminPage() {
         </div>
       </header>
       <div className="mx-auto max-w-[1500px] px-5 pt-6 sm:px-8">
-        {overview && <p className="mb-3 text-xs text-muted-foreground">数据更新时间：{formatTime(overview.generated_at)}{error ? " · 刷新失败，当前为上次成功读取的数据" : ""}</p>}
+        {overview && <p className="mb-3 text-xs text-muted-foreground">更新时间：{formatTime(overview.generated_at)}{error ? " · 刷新失败，当前显示上次成功获取的数据" : ""}</p>}
         {error && <div role="alert" className="mb-5 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</div>}
         {overview ? (
           <AdminDashboardView
@@ -359,9 +359,9 @@ export default function AdminPage() {
             onTrafficChanged={() => void load(token)}
           />
         ) : loading ? (
-          <div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><LoaderCircle className="size-5 animate-spin" />读取监控数据</div>
+          <div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><LoaderCircle className="size-5 animate-spin" />正在读取监控数据…</div>
         ) : (
-          <div className="py-24 text-center text-sm text-muted-foreground">监控数据尚未载入，请检查上方提示后重试。</div>
+          <div className="py-24 text-center text-sm text-muted-foreground">监控数据尚未加载，请检查上方提示后重试。</div>
         )}
       </div>
     </main>

@@ -58,7 +58,7 @@ const mediabunnyRuntime: BrowserAudioExtractionRuntime = {
       !conversion.isValid ||
       !conversion.utilizedTracks.some((track) => track.type === "audio")
     ) {
-      throw new Error("视频中没有可直接提取的兼容音轨");
+      throw new Error("视频中不包含可直接提取的兼容音轨。");
     }
 
     conversion.onProgress = (progress) => onProgress(progress);
@@ -70,7 +70,7 @@ const mediabunnyRuntime: BrowserAudioExtractionRuntime = {
       ensureNotAborted(signal);
       await conversion.execute();
       ensureNotAborted(signal);
-      if (!target.buffer) throw new Error("音频提取没有生成输出文件");
+      if (!target.buffer) throw new Error("音频提取未能生成输出文件。");
       return target.buffer;
     } catch (reason) {
       if (signal?.aborted) throw abortError();
@@ -98,7 +98,7 @@ export async function extractAudioTrack(
   );
   ensureNotAborted(options.signal);
   if (buffer.byteLength === 0) {
-    throw new Error("视频中没有找到可上传的音轨");
+    throw new Error("视频中未找到可上传的音轨。");
   }
   options.onProgress?.(100);
   return new File([buffer], audioFileName(video.name), {

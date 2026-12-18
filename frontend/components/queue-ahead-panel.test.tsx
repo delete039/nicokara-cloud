@@ -25,8 +25,8 @@ describe("QueueAheadPanel", () => {
       />,
     );
 
-    expect(html).toContain("前面还有 2 个任务");
-    expect(html).toContain("正在匹配歌词时间");
+    expect(html).toContain("前方还有 2 个任务");
+    expect(html).toContain("正在匹配歌词时间…");
     expect(html).toContain("任务正在排队");
     expect(html).toContain("64%");
     expect(html).toContain("0%");
@@ -44,10 +44,10 @@ describe("QueueAheadPanel", () => {
       />,
     );
 
-    expect(html).toContain("前面还有 3 个任务");
-    expect(html).toContain("正在上传");
-    expect(html).toContain("正在准备上传");
-    expect(html).toContain("排队中");
+    expect(html).toContain("前方还有 3 个任务");
+    expect(html).toContain("正在上传…");
+    expect(html).toContain("正在准备上传…");
+    expect(html).toContain("等待中");
     expect(html).toContain("50%");
   });
 
@@ -70,8 +70,8 @@ describe("QueueAheadPanel", () => {
       />,
     );
 
-    expect(html).toContain("前面还有 7 个任务");
-    expect(html).toContain("还有 3 个任务");
+    expect(html).toContain("前方还有 7 个任务");
+    expect(html).toContain("另有 3 个任务");
     expect(html.match(/role="progressbar"/g)).toHaveLength(4);
   });
 });

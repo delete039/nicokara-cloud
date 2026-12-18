@@ -9,7 +9,7 @@ describe("ReadingRevisionControls", () => {
       <ReadingRevisionControls reopening={false} onReopen={vi.fn()} />,
     );
 
-    expect(html).toContain("上一步：修改假名注音");
-    expect(html).toContain("以上次保存的注音为基础");
+    expect(html).toContain("返回修改假名注音");
+    expect(html).toContain("基于上次存储的注音继续修改");
   });
 });

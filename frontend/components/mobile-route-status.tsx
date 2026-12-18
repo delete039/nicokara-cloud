@@ -6,17 +6,17 @@ const ROUTE_STATUS = {
   LOCAL: {
     icon: Cpu,
     title: "本地处理",
-    detail: "素材保留在当前设备，本地素材上限 300 MB。",
+    detail: "素材保留在当前设备，本地处理上限为 300 MB。",
   },
   AUDIO_ONLY: {
     icon: Music2,
     title: "仅上传音频",
-    detail: "视频保留在当前设备，仅发送音频与歌词；服务器使用高精度时间轴引擎处理，本地素材上限 300 MB。",
+    detail: "视频保留在当前设备，仅上传音频与歌词。服务器由高精度时间轴引擎处理，本地素材上限为 300 MB。",
   },
   REMOTE_VIDEO: {
     icon: CloudUpload,
-    title: "完整视频上传",
-    detail: "当前浏览器使用远端兼容路径；浏览器本地处理的素材上限为 300 MB。",
+    title: "上传完整视频",
+    detail: "当前浏览器使用云端兼容路径；本地音频提取的素材上限为 300 MB。",
   },
 } satisfies Record<
   MobileProcessingRoute,

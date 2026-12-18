@@ -33,6 +33,6 @@ describe("UploadForm", () => {
     const html = renderToStaticMarkup(<UploadForm />);
 
     expect(html).toContain('accept=".txt,.lrc,text/plain,application/x-subrip"');
-    expect(html).toContain("选择 TXT / LRC 文件");
+    expect(html).toContain("选取 TXT 或 LRC 文件");
   });
 });

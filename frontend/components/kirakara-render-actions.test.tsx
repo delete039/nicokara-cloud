@@ -43,15 +43,15 @@ describe("KirakaraRenderActions", () => {
     expect(onCard).not.toContain('role="progressbar"');
     expect(offCard).toContain('aria-label="OFF VOCAL 云端导出进度"');
     expect(offCard).toContain('aria-valuenow="90"');
-    expect(offCard).toContain("正在合成最终视频");
-    expect(onCard).toContain("下载已生成的 ON VOCAL 云端视频");
+    expect(offCard).toContain("正在合成视频…");
+    expect(onCard).toContain("下载 ON VOCAL 云端视频");
   });
 
   it("shows the queue position and existing downloads without reselecting local video", () => {
     const html = renderJob({ ...renderingJob, status: "UPLOADED", stage: "CLOUD_RENDER_QUEUED",
       progress: 10, queue_position: 2, queue_size: 3 }, null);
     expect(html).toContain("排队第 2 位");
-    expect(html).toContain("下载已生成的 ON VOCAL 云端视频");
+    expect(html).toContain("下载 ON VOCAL 云端视频");
     expect(html).not.toContain("导出本地视频");
   });
 
@@ -59,9 +59,9 @@ describe("KirakaraRenderActions", () => {
     const html = renderJob({ ...renderingJob, status: "COMPLETED", stage: "VIDEO_RENDERING_COMPLETE",
       progress: 100, render_pending: false, available_vocal_modes: ["on", "off"] }, null);
     expect(html).toContain("云端视频已生成");
-    expect(html.match(/下载已生成的 ON VOCAL 云端视频/g)).toHaveLength(1);
-    expect(html.match(/下载已生成的 OFF VOCAL 云端视频/g)).toHaveLength(1);
-    expect(html).not.toContain("正在合成最终视频");
+    expect(html.match(/下载 ON VOCAL 云端视频/g)).toHaveLength(1);
+    expect(html.match(/下载 OFF VOCAL 云端视频/g)).toHaveLength(1);
+    expect(html).not.toContain("正在合成视频…");
   });
 
   it("shows an interrupted render beside its button rather than indefinite progress", () => {
@@ -83,12 +83,12 @@ describe("KirakaraRenderActions", () => {
     );
 
     expect(html).toContain("导出本地视频");
-    expect(html).toContain("云端导出（不推荐）");
-    expect(html).toContain("会重新上传原视频并占用服务器渲染队列");
+    expect(html).toContain("云端导出（不建议）");
+    expect(html).toContain("将重新上传原视频并占用服务器导出队列");
     expect(html).toContain("ON VOCAL（原人声）");
     expect(html).toContain("OFF VOCAL（伴奏）");
     expect(html.match(/导出本地视频/g)).toHaveLength(2);
-    expect(html.match(/云端导出（不推荐）/g)).toHaveLength(2);
+    expect(html.match(/云端导出（不建议）/g)).toHaveLength(2);
   });
 
   it("explains that the two local vocal versions are generated as a serial render and audio swap", () => {
@@ -103,8 +103,8 @@ describe("KirakaraRenderActions", () => {
       />,
     );
 
-    expect(html).toContain("两个版本会串联生成");
-    expect(html).toContain("第二个版本仅替换音轨");
+    expect(html).toContain("两个版本将串联生成");
+    expect(html).toContain("另一版本仅替换音轨");
   });
 
   it("shows only cloud rendering when browser export is unsupported", () => {
@@ -119,9 +119,9 @@ describe("KirakaraRenderActions", () => {
       />,
     );
 
-    expect(html).toContain("进入云端渲染队列");
+    expect(html).toContain("加入云端导出队列");
     expect(html).not.toContain("导出本地视频");
-    expect(html).not.toContain("不推荐");
-    expect(html.match(/进入云端渲染队列/g)).toHaveLength(2);
+    expect(html).not.toContain("不建议");
+    expect(html.match(/加入云端导出队列/g)).toHaveLength(2);
   });
 });

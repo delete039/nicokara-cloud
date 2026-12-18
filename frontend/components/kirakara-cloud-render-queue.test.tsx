@@ -52,9 +52,9 @@ it("shows the upload queue ahead while waiting for an upload slot", async () => 
   );
   fireEvent.click(screen.getByRole("button", { name: "云端导出 ON VOCAL" }));
 
-  expect(await screen.findByText("前面还有 1 个任务")).toBeTruthy();
-  expect(screen.getAllByText("等待上传，第 2 位").length).toBeGreaterThan(0);
-  expect(screen.getByText("正在上传")).toBeTruthy();
+  expect(await screen.findByText("前方还有 1 个任务")).toBeTruthy();
+  expect(screen.getAllByText("等待上传（第 2 位）").length).toBeGreaterThan(0);
+  expect(screen.getByText("正在上传…")).toBeTruthy();
   expect(screen.getByText("45%")).toBeTruthy();
   expect(screen.queryByRole("progressbar", { name: "ON VOCAL 云端导出进度" })).toBeNull();
 

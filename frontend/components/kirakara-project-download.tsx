@@ -63,7 +63,7 @@ export function KirakaraProjectDownload({
         URL.revokeObjectURL(url);
       }, 1000);
     } catch {
-      setError("KRL 工程生成失败，请刷新任务页后重试。");
+      setError("无法生成 KRL 工程文件，请刷新任务页后重试。");
     } finally {
       setDownloading(false);
     }

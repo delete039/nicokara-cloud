@@ -146,15 +146,15 @@ function TimelineHelp() {
         >
           <p className="font-bold">使用说明</p>
           <ol className="mt-2 list-decimal space-y-1.5 pl-4">
-            <li>时间轴不会随视频自动流转。使用“定位歌词”将当前视频歌词映射到时间轴；使用“定位预览”将时间轴映射到当前视频歌词。</li>
-            <li>“调轴设置—复听提前量”可以修改调整时间轴后的复播提前量。</li>
+            <li>时间轴不会随视频播放自动切换。点按“定位歌词”可将当前播放行同步到时间轴；点按“定位预览”可将视频跳转到当前编辑行。</li>
+            <li>在“调轴设置”中调整“复听提前量”，即可自定义调轴后的复播提前时长。</li>
           </ol>
-          <p className="mt-3 font-bold">快捷键使用</p>
+          <p className="mt-3 font-bold">快捷键说明</p>
           <ol className="mt-2 list-decimal space-y-1.5 pl-4">
-            <li>使用 Z、X、C 快捷键调整播放速率，方便微调 Mora 时间轴。</li>
-            <li>调整时间轴有三种方式：① 点击 Mora 片段后使用方向键调整 Mora 首时间点，可配合 [、] 快捷键快速切换 Mora；② 鼠标拖动；③ 单击 Mora 后手动输入首尾时间点。</li>
-            <li>U、I、O、P 快捷键可快速操作视频对应的歌词及时间轴。</li>
-            <li>时间轴顶部三个聚焦点可配合方向键调整单行歌词的整体时间。</li>
+            <li>按 Z、X、C 键切换播放倍速，便于精细校准 Mora 时间轴。</li>
+            <li>调整时间轴的三种方式：① 点按 Mora 片段后使用方向键调整起始点，配合 [ 与 ] 键切换 Mora；② 直接拖动时间边界；③ 点按 Mora 后在下方输入起止时间。</li>
+            <li>按 U、I、O、P 键可快速切换、重播或循环当前歌词行。</li>
+            <li>聚焦时间轴顶部的三个控制点后，可用方向键调整整行歌词的起止或整体位置。</li>
           </ol>
         </div>
       )}
@@ -321,7 +321,7 @@ function AudioWaveformStrip({
       data-waveform-start-ms={lineStartMs}
       data-waveform-end-ms={lineEndMs}
       aria-label={status === "unavailable" ? "音频波形不可用" : "当前歌词行音频波形"}
-      title="点击或拖动波形定位播放时间"
+      title="点按或拖动波形以定位播放时间"
       className="absolute inset-x-2 top-1 z-10 flex h-6 touch-none cursor-crosshair items-center gap-px overflow-hidden opacity-85"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -342,7 +342,7 @@ function AudioWaveformStrip({
       ) : status === "unavailable" ? (
         <span className="px-1 text-[10px] font-medium text-muted-foreground">音频波形不可用，仍可用时间轴校准</span>
       ) : (
-        <span className="px-1 text-[10px] font-medium text-muted-foreground">正在读取音频波形</span>
+        <span className="px-1 text-[10px] font-medium text-muted-foreground">正在读取音频波形…</span>
       )}
     </div>
   );
@@ -598,7 +598,7 @@ export function KirakaraReviewEditor({
     const startMs = Number(currentRangeDraft.start) * 1000;
     const endMs = Number(currentRangeDraft.end) * 1000;
     if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) {
-      setError("请输入完整、有效的时间点");
+      setError("请输入有效的时间点。");
       return;
     }
     const previous = timeline.lines[currentLineIndex - 1];
@@ -621,7 +621,7 @@ export function KirakaraReviewEditor({
   function applyOffset() {
     const offsetMs = Math.round(Number(offset) * 1000);
     if (!Number.isFinite(offsetMs)) {
-      setError("请输入有效的偏移秒数");
+      setError("请输入有效的偏移秒数。");
       return;
     }
     onChange(applyTimelineOffset(timeline, offsetMs));
@@ -808,7 +808,7 @@ export function KirakaraReviewEditor({
       onChange(distributeMoraRange(timeline, currentLineIndex));
       setError(null);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "无法平分当前歌词行");
+      setError(reason instanceof Error ? reason.message : "无法平分当前歌词行。");
     }
   }
 
@@ -820,7 +820,7 @@ export function KirakaraReviewEditor({
       onChange(distributeMoraRange(timeline, currentLineIndex, indexes));
       setError(null);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "无法平分选中的字");
+      setError(reason instanceof Error ? reason.message : "无法平分所选字符。");
     }
   }
 
@@ -843,7 +843,7 @@ export function KirakaraReviewEditor({
       ));
       setError(null);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "无法调整首尾字");
+      setError(reason instanceof Error ? reason.message : "无法调整首尾字时间。");
     }
   }
 
@@ -876,7 +876,7 @@ export function KirakaraReviewEditor({
     return (
       <section aria-labelledby="timeline-review-heading">
         <h3 id="timeline-review-heading" className="text-base font-bold">时间轴检查</h3>
-        <p className="mt-4 text-sm text-muted-foreground">请从歌词列表选择一行，或使用“定位歌词”锁定当前播放行。</p>
+        <p className="mt-4 text-sm text-muted-foreground">请从歌词列表选取一行，或点按“定位歌词”锁定当前播放行。</p>
       </section>
     );
   }
@@ -1036,7 +1036,7 @@ export function KirakaraReviewEditor({
                       width: `${width}%`,
                     }}
                     title={segment.kind === "mora"
-                      ? `选择 Mora：${segment.label}（${seconds(start)} - ${seconds(end)}）`
+                      ? `选取 Mora：${segment.label}（${seconds(start)} - ${seconds(end)}）`
                       : `${segment.label} ${seconds(start)} - ${seconds(end)}`}
                     onPointerDown={() => {
                       pointerSelectingRef.current = true;
@@ -1234,7 +1234,7 @@ export function KirakaraReviewEditor({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-xs font-bold text-foreground">快捷校准</p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">平分时长会保留所选范围的首尾位置；按住 Shift 选择连续字</p>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">平分时长会保留所选范围的首尾位置；按住 Shift 键选取连续字符。</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -1249,14 +1249,14 @@ export function KirakaraReviewEditor({
                 </button>
                 <button
                   type="button"
-                  title="选中字数平分"
-                  aria-label="选中字数平分"
+                  title="平分所选字符时长"
+                  aria-label="平分所选字符时长"
                   disabled={selectedMoraIndexes.length === 0 && !selectedMora}
                   className="focus-ring inline-flex h-9 items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold hover:bg-muted disabled:opacity-40"
                   onClick={distributeSelectedRange}
                 >
                   <AudioWaveformIcon className="size-4" />
-                  选中平分{selectedMoraIndexes.length > 1 ? `（${selectedMoraIndexes.length}字）` : ""}
+                  所选平分{selectedMoraIndexes.length > 1 ? `（${selectedMoraIndexes.length} 字）` : ""}
                 </button>
               </div>
             </div>
@@ -1305,7 +1305,7 @@ export function KirakaraReviewEditor({
                         onBlur={(event) => {
                           const nextTimeMs = Number(event.currentTarget.value) * 1000;
                           if (!Number.isFinite(nextTimeMs)) {
-                            setError("请输入完整、有效的 Mora 时间点");
+                            setError("请输入有效的 Mora 时间点。");
                             return;
                           }
                           changeMoraEdge(selectedMoraSegment, edge, nextTimeMs);

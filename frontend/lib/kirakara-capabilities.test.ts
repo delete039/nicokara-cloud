@@ -63,6 +63,6 @@ describe("detectKirakaraCapabilities", () => {
     expect(message).toContain("Chrome");
     expect(message).toContain("Edge");
     expect(message).toContain("Safari");
-    expect(message).toContain("云端渲染");
+    expect(message).toContain("云端导出");
   });
 });

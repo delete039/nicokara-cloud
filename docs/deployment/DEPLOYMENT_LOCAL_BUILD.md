@@ -1,9 +1,12 @@
-# 本地构建后部署到 `/data`
+# 本地构建与无 Docker 部署指南
 
-## 本次更新的自动打包与升级
+本文档说明如何在本地完成前端生产构建，并将 Nicokara Cloud 部署或升级至 Linux 服务器的 `/data/nicokara` 目录。
 
-现有服务器升级优先使用 `release/package_release.py` 与
-`release/deploy-update.template.sh`。前端构建完成并提交源码后，在根目录执行：
+## 升级现有服务器部署
+
+当服务器已运行 `/data/nicokara` 服务时，请优先使用 `release/package_release.py` 与 `release/deploy-update.template.sh` 执行自动化打包与升级。
+
+前端构建完成并提交源码后，在项目根目录运行：
 
 ```powershell
 cd frontend
@@ -13,28 +16,28 @@ cd ..
 backend/.venv/Scripts/python.exe release/package_release.py
 ```
 
-工具生成独立运行的前端、后端源码、文件校验清单、对应部署脚本和 SSH 指令。
-仅收录明确指定的源码和构建产物，不包含本地密钥、数据库、模型、任务文件或 Python 环境。
-部署脚本适用于已有的 `/data/nicokara` 服务，保留现有 worker、公告及密钥配置，
-先安装新版本依赖，待任务队列空闲后停机备份 SQLite，再切换版本并验证健康状态。
-失败时尝试恢复原版本与配置，数据库备份保留用于人工恢复，不自动删除新任务或回退数据。
-前端无需在服务器重新构建，Linux Python 依赖仍在服务器安装。
+打包脚本仅收录明确声明的前端 standalone 产物、后端源码与校验清单，不包含本地密钥、数据库、模型文件、任务数据或虚拟环境，并会生成配套升级脚本与 SSH 执行命令。
 
-下方保留首次部署及手动部署的完整说明。
+升级脚本在服务器上按以下顺序执行：
 
-本文适用于以下部署方式：
+1. 获取部署锁并安装新版本所需的 Linux Python 依赖（前端无需在服务器重新构建）。
+2. 等待当前活动任务队列空闲，随后停止服务并备份 SQLite 数据库。
+3. 保留现有的工作进程配置、公告配置与密钥，切换至不可变的新发布目录。
+4. 校验后端健康状态、TLS 上下文与前端静态资源；若校验失败，则自动切回原版本与原配置，同时保留数据库快照供人工核查，不自动删除新任务或倒退数据。
 
-- 本地完成前端生产构建。
-- 服务器不使用 Docker，也不执行前端构建。
-- 应用部署到 `/data/nicokara`。
-- Whisper 模型单独上传，只在首次部署时传输。
-- 后端 Python 依赖必须在 Linux 服务器安装，因为 macOS `.venv` 不能用于 Linux。
+以下章节适用于首次部署或手动维护场景：
 
-## 1. 本地构建
+- 在本地执行前端生产构建。
+- 服务器不使用 Docker，也不在服务器端构建前端。
+- 应用统一安装至 `/data/nicokara`。
+- Whisper 与 UVR 模型仅在首次部署时单独上传，后续应用升级无需重复传输。
+- 后端 Python 依赖必须在目标 Linux 服务器上安装（macOS 或 Windows 的 `.venv` 不可跨平台复用）。
 
-项目要求 Node.js `>=22.13.0`，建议本地和服务器统一使用 Node.js 24。
+## 1. 在本地构建前端
 
-从项目根目录执行：
+项目要求 Node.js `>=22.13.0`，建议本地与服务器统一使用 Node.js 24。
+
+在项目根目录运行：
 
 ```bash
 cd "./frontend"
@@ -45,15 +48,15 @@ PORT=3100 HOST=127.0.0.1 node dist/standalone/server.js
 cd ..
 ```
 
-另开终端验证，成功后停止上面的前端进程：
+在另一个终端窗口中验证服务响应，确认返回 `200 OK` 后停止本地预览进程：
 
 ```bash
 curl -I http://127.0.0.1:3100/
 ```
 
-## 2. 本地生成部署包
+## 2. 生成应用包与模型包
 
-应用包和两个模型包分开。后续更新应用时，不需要重复上传模型。
+将应用代码与模型文件分开打包，后续仅升级应用时无需重复上传模型：
 
 ```bash
 PROJECT_ROOT="$(pwd)"
@@ -102,9 +105,9 @@ tar \
 )
 ```
 
-## 3. 上传服务器
+## 3. 上传并校验部署包
 
-将命令中的服务器地址和应用包名替换为实际值：
+将以下命令中的 `SERVER_IP` 与压缩包名称替换为实际值：
 
 ```bash
 scp \
@@ -115,14 +118,14 @@ scp \
   root@SERVER_IP:/data/
 ```
 
-服务器解压前先校验：
+解压前先在服务器校验文件完整性：
 
 ```bash
 cd /data
 sha256sum -c SHA256SUMS
 ```
 
-也可以上传并运行已生成的一键部署脚本。它从本节之后的步骤开始执行：
+如需使用历史一键首次部署脚本，可上传并运行（仅适用于全新安装，不会覆盖已有服务）：
 
 ```bash
 scp \
@@ -134,9 +137,9 @@ chmod +x /data/deploy-nicokara-from-data.sh
 /data/deploy-nicokara-from-data.sh http://SERVER_IP 20260731-01
 ```
 
-## 4. 准备服务器
+## 4. 准备服务器环境
 
-以下命令以 Ubuntu 24.04 为例。先安装系统依赖和 Node.js 24：
+以下命令以 Ubuntu 24.04 为例，安装基础依赖与 Node.js 24：
 
 ```bash
 sudo apt update
@@ -159,15 +162,15 @@ python3 --version
 ffmpeg -version
 ```
 
-要求：
+环境最低要求：
 
-- Node.js `>=22.13.0`，推荐 24.x。
-- Python `>=3.11`。
-- `ffmpeg` 可从 `PATH` 调用。
+- Node.js `>=22.13.0`（推荐 24.x）
+- Python `>=3.11`
+- `ffmpeg` 可从系统 `PATH` 直接调用
 
-## 5. 解压并安装
+## 5. 解压文件并安装后端依赖
 
-每次发布使用新的版本目录，`current` 指向当前版本，便于回滚。
+每次发布使用独立且不可变的版本目录，并通过 `/data/nicokara/current` 软链接指向当前生效版本，方便快速回滚：
 
 ```bash
 RELEASE_ID="$(date +%Y%m%d-%H%M%S)"
@@ -200,9 +203,11 @@ python3 -m venv .venv
 sudo ln -sfn "$RELEASE_DIR" /data/nicokara/current
 ```
 
-## 6. 后端环境变量
+## 6. 配置后端环境变量与运行参数
 
-创建 worker 配置 `/data/nicokara/shared/workers.toml`：
+### 工作进程与公告配置
+
+创建 `/data/nicokara/shared/workers.toml`：
 
 ```toml
 [processing]
@@ -210,13 +215,11 @@ worker_count = 3
 reload_interval_seconds = 1.0
 ```
 
-运行时修改 `worker_count` 会在 1 秒内生效，无需重启 systemd 服务。全站公告配置位于
-`/data/nicokara/shared/announcement.json`；修改 JSON 后刷新页面即可生效，设置
-`enabled` 为 `false` 可关闭公告。
+修改 `worker_count` 后会在 1 秒内热生效，无需重启 systemd 服务。
 
-公告配置还支持可选的 `history` 数组。数组中的每项使用与当前公告相同的
-`id`、`title`、`publishedAt` 和 `content` 字段；用户可以在公告弹窗或首页的
-“查看公告”按钮中打开“查看历史公告”，浏览这些旧公告。
+全站公告配置文件位于 `/data/nicokara/shared/announcement.json`，编辑后刷新网页即可生效；将 `enabled` 设为 `false` 可关闭弹窗公告。配置文件支持可选的 `history` 数组，每项包含 `id`、`title`、`publishedAt` 与 `content` 字段，用户可在公告弹窗或首页“查看公告”入口中点按“查看历史公告”浏览往期记录。
+
+### 环境变量文件
 
 创建 `/data/nicokara/shared/nicokara.env`：
 
@@ -245,40 +248,32 @@ NICOKARA_DEEPSEEK_API_KEY=
 NICOKARA_ADMIN_TOKEN=请替换为随机管理员令牌
 ```
 
-有域名和 HTTPS 时，必须把 `NICOKARA_ALLOWED_ORIGINS` 改为真实地址，例如
-`https://karaoke.example.com`。
+配置安全注意事项：
 
-`NICOKARA_TRUSTED_PROXY_HOSTS` 只填写实际反向代理地址或网段。默认部署中 Nginx
-与后端位于同一台服务器，因此使用 `127.0.0.1,::1`。不要填写 `0.0.0.0/0`，否则客户端
-可以伪造转发地址绕过按来源限流。
+- 绑定域名并启用 HTTPS 后，务必将 `NICOKARA_ALLOWED_ORIGINS` 更新为真实来源（例如 `https://karaoke.example.com`）。
+- `NICOKARA_TRUSTED_PROXY_HOSTS` 仅填写实际反向代理的 IP 或网段。默认单机部署中 Nginx 与后端同机运行，使用 `127.0.0.1,::1` 即可。请勿填写 `0.0.0.0/0`，否则客户端可伪造转发头绕过按来源限流。
 
-使用以下命令生成管理员令牌，将输出写入 `NICOKARA_ADMIN_TOKEN`，不要提交到 Git：
+运行以下命令生成随机管理员令牌并写入 `NICOKARA_ADMIN_TOKEN`（请勿将令牌提交至 Git）：
 
 ```bash
 python3 -c 'import secrets; print(secrets.token_urlsafe(32))'
 ```
 
-设置后重启后端，通过 `https://你的域名/admin` 进入监控页面。队列健康探针为
-`/api/v1/admin/queue-health`，请求必须携带 `Authorization: Bearer <令牌>`。
+配置完成后重启后端，前往 `https://你的域名/admin` 进入管理员监控页面。队列健康探针地址为 `/api/v1/admin/queue-health`，请求须携带 `Authorization: Bearer <令牌>` 请求头。
 
-## 7. systemd
+## 7. 配置 systemd 服务
 
-后端使用一个 Uvicorn 进程，处理并发由 `workers.toml` 管理；不要通过 Uvicorn
-`--workers` 启动多个独立调度器。SQLite 会串行检查任务及上传会话上限，内存队列只保留
-`NICOKARA_MAX_PENDING_JOBS` 个待执行任务，其余已接收任务保存在数据库中，空位释放后自动调度。
+### 并发、资源限制与优雅停机
 
-`NICOKARA_MAX_ACTIVE_JOBS` 限制 `UPLOADED` 和 `PROCESSING` 任务总数；
-`NICOKARA_MAX_UPLOAD_SESSIONS` 同时限制视频票据和音频分片会话。新会话按文件大小的
-两倍检查合并所需空间，存储目录、数据库目录及接收大文件的系统临时目录保留至少
-`NICOKARA_MIN_FREE_DISK_BYTES` 空闲空间。空间不足或任务已满时返回 `503` 和
-`Retry-After: 60`；已有分片可在资源恢复后继续提交。磁盘检查是保护阈值，仍应设置反向代理
-的请求大小限制，并监控处理产物及临时目录实际用量。
+后端必须保持单个 Uvicorn 进程运行，由 `workers.toml` 统一管理处理并发；请勿通过 Uvicorn `--workers` 启动多个独立调度器。SQLite 串行校验活动任务与上传会话上限；内存队列仅保留 `NICOKARA_MAX_PENDING_JOBS` 个待执行任务，其余已上传任务持久保存在数据库中，待空位释放后自动调度。
 
-停机时停止领取新任务，最多等待当前任务 `NICOKARA_SHUTDOWN_TIMEOUT_SECONDS` 秒，
-随后中断 FFmpeg、MMS 子进程，并额外留出 0.5 秒回收时间。Whisper 在分段之间、UVR 在
-当前推理返回后响应取消；不能强制终止的原生推理线程不会阻止 Python 退出。等待中的任务在
-下次启动时自动恢复；中断的处理任务会标为失败，可用原任务重试。服务管理器的停止超时应比
-后端等待时间更长。Docker 默认配置为 45 秒，修改后端超时后也应同步调整。
+- `NICOKARA_MAX_ACTIVE_JOBS` 限制 `UPLOADED` 与 `PROCESSING` 任务总数。
+- `NICOKARA_MAX_UPLOAD_SESSIONS` 统一限制视频上传票据与音频分片会话总数。
+- 创建上传会话前会按文件大小的两倍校验合并空间，并确保任务存储目录、数据库目录及系统临时目录至少剩余 `NICOKARA_MIN_FREE_DISK_BYTES` 可用空间。资源不足或队列已满时返回 `503` 与 `Retry-After: 60`，已有分片在资源恢复后可继续提交。
+- 磁盘空间检查属于安全保护阈值；生产环境仍应配置反向代理的请求体上限，并持续监控产物与临时目录占用。
+- 收到停机信号后，服务停止领取新任务，最多等待当前任务 `NICOKARA_SHUTDOWN_TIMEOUT_SECONDS` 秒，随后中止 FFmpeg 与 MMS 子进程并预留 `0.5` 秒回收时间。Whisper 在分段间隙响应取消，UVR 在当前推理返回后响应取消；无法强制终止的原生推理线程不会阻塞 Python 退出。等待中的任务会在重启后自动恢复，中断的处理任务会标记为失败并支持原任务重试。systemd 的 `TimeoutStopSec`（以及 Docker 的停止超时，默认 45 秒）应始终大于后端等待时间。
+
+### 创建服务单元
 
 创建 `/etc/systemd/system/nicokara-backend.service`：
 
@@ -325,7 +320,7 @@ RestartSec=3
 WantedBy=multi-user.target
 ```
 
-启动服务：
+启用并启动服务：
 
 ```bash
 sudo systemctl daemon-reload
@@ -333,12 +328,9 @@ sudo systemctl enable --now nicokara-backend nicokara-frontend
 sudo systemctl status nicokara-backend nicokara-frontend --no-pager
 ```
 
-后端保持单进程，不要增加 Uvicorn worker 数量。需要提高吞吐时，先调整
-`/data/nicokara/shared/workers.toml` 中的 `processing.worker_count`；多实例部署前
-需要迁移到共享任务队列。上传成功的任务会先写入 SQLite 持久队列，后台 worker 按
-提交顺序自动处理。
+如需提升处理吞吐，请优先调整 `/data/nicokara/shared/workers.toml` 中的 `processing.worker_count`，保持单进程架构；在部署多后端实例前，须先迁移至共享外部任务队列。
 
-## 8. Nginx
+## 8. 配置 Nginx 反向代理
 
 创建 `/etc/nginx/sites-available/nicokara`：
 
@@ -375,7 +367,7 @@ server {
 }
 ```
 
-启用配置：
+校验配置并重载 Nginx：
 
 ```bash
 sudo ln -sfn \
@@ -385,7 +377,7 @@ sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-## 9. 验收
+## 9. 验收服务
 
 ```bash
 curl -fsS http://127.0.0.1:8000/health
@@ -396,11 +388,11 @@ sudo journalctl -u nicokara-backend -n 100 --no-pager
 sudo journalctl -u nicokara-frontend -n 100 --no-pager
 ```
 
-最后通过网页上传一个短视频（建议用 MP4，也可用其他受支持容器）和歌词，验证上传、Whisper 转录、字幕生成、视频烧录和下载。
+完成基础接口检查后，前往网站上传一段短视频（推荐使用 MP4 或其他受支持容器）与日语歌词，验证完整链路：上传、注音确认、时间轴对齐、字幕生成、视频导出与下载。
 
-## 10. 剩余边界
+## 10. 注意事项
 
-- `faster-whisper-small` 和 `UVR_MDXNET_KARA_2.onnx` 均已放入独立的本地模型包，服务器运行时不需要下载这两个模型。
-- 保持 `NICOKARA_DEEPSEEK_API_KEY` 为空时，歌词读音处理使用本地 `pykakasi`，不会调用 DeepSeek API。
-- 本地生成的 Python `.venv` 和 `frontend/node_modules` 不应上传，它们可能包含与操作系统或 CPU 架构相关的文件。
-- `npm ci` 当前报告 16 个依赖漏洞，其中 15 个为 high。不要直接执行可能引入破坏性升级的 `npm audit fix --force`，应单独评估依赖升级。
+- `faster-whisper-small` 与 `UVR_MDXNET_KARA_2.onnx` 已通过独立模型包预置，服务器运行时无需重新下载这两个模型。
+- 当 `NICOKARA_DEEPSEEK_API_KEY` 为空时，读音整理仅使用本地处理器（Janome / pykakasi / alkana），不会调用外部 DeepSeek API。
+- 请勿上传本地生成的 Python `.venv` 或 `frontend/node_modules`，其中包含与本地操作系统及 CPU 架构绑定的二进制文件。
+- 升级前端依赖时请单独评估兼容性，避免盲目运行可能引入破坏性变更的 `npm audit fix --force`。

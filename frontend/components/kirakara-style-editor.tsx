@@ -80,8 +80,8 @@ export function KirakaraStyleEditor({
         <h3 id="kirakara-style-heading" className="text-sm font-bold">字幕样式</h3>
         <button
           type="button"
-          title="恢复 Kirakara 默认样式"
-          aria-label="恢复 Kirakara 默认样式"
+          title="还原 Kirakara 默认样式"
+          aria-label="还原 Kirakara 默认样式"
           onClick={() => onChange(DEFAULT_KIRAKARA_STYLE)}
           className="focus-ring inline-flex size-8 items-center justify-center rounded-md border text-muted-foreground transition hover:bg-muted hover:text-foreground"
         >
@@ -122,13 +122,13 @@ export function KirakaraStyleEditor({
               onChange={(event) =>
                 onChange({ ...style, fontFamily: event.target.value })
               }
-              placeholder="输入字体名"
+              placeholder="输入字体名称"
               autoComplete="off"
               className="min-w-0 flex-1 bg-transparent px-2 text-xs outline-none"
             />
             <span className="relative w-8 shrink-0 border-l">
               <select
-                aria-label="选择字体预设"
+                aria-label="选取字体预设"
                 value={FONT_OPTIONS.some((option) => option.value === style.fontFamily)
                   ? style.fontFamily
                   : ""}
@@ -139,7 +139,7 @@ export function KirakaraStyleEditor({
                 }}
                 className="absolute inset-0 size-full cursor-pointer opacity-0"
               >
-                <option value="" disabled>选择字体预设</option>
+                <option value="" disabled>选取字体预设</option>
                 {FONT_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}

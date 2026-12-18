@@ -85,12 +85,12 @@ export function kirakaraSupportMessage(
   capabilities: KirakaraCapabilities,
 ): string {
   if (capabilities.export) {
-    return "本地导出能力检测通过；推荐使用最新版桌面 Chrome 或 Edge。";
+    return "本地导出已就绪。建议使用最新版桌面 Chrome 或 Edge。";
   }
   const reason = capabilities.reason === "AAC_UNSUPPORTED"
-    ? "当前浏览器无法编码兼容播放器的 AAC 音轨。"
+    ? "当前浏览器无法编码兼容的 AAC 音轨。"
     : capabilities.reason === "H264_UNSUPPORTED"
-    ? "当前设备无法使用所需的 H.264 编码配置。"
-    : "当前浏览器未开放完整的 WebCodecs 视频编解码能力。";
-  return `${reason} 推荐最新版桌面 Chrome 或 Edge、Android Chrome；Safari 和 iOS 的实际能力取决于系统版本。你仍可点击云端渲染，由服务器完成视频嵌字。`;
+    ? "当前设备不支持所需的 H.264 编码配置。"
+    : "当前浏览器未提供完整的 WebCodecs 视频编解码能力。";
+  return `${reason} 建议使用最新版桌面 Chrome、Edge 或 Android Chrome；Safari 与 iOS 的实际支持情况取决于系统版本。你仍可改用云端导出，由服务器完成视频嵌字。`;
 }

@@ -77,10 +77,10 @@ function TrendChart({ report }: { report: AdminTrafficReport }) {
         {points.map((point, index) => (
           <g key={point.key}>
             <circle cx={x(index)} cy={y(point.pageviews)} r="6" className="fill-primary stroke-background" strokeWidth="3">
-              <title>{`${point.label}: Pageviews ${point.pageviews}`}</title>
+              <title>{`${point.label}：页面浏览量 ${point.pageviews}`}</title>
             </circle>
             <circle cx={x(index)} cy={y(point.visits)} r="6" className="fill-emerald-500 stroke-background" strokeWidth="3">
-              <title>{`${point.label}: Visits ${point.visits}`}</title>
+              <title>{`${point.label}：访问次数 ${point.visits}`}</title>
             </circle>
             <text x={x(index)} y="248" textAnchor="middle" className="fill-muted-foreground text-[18px]">{point.label}</text>
           </g>
@@ -115,7 +115,7 @@ export function TrafficAnalyticsPanel({
       setReport(await getAdminTraffic(adminToken, from, to));
       setError(null);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "访问数据读取失败。");
+      setError(reason instanceof Error ? reason.message : "无法读取访问数据。");
     } finally {
       setLoading(false);
     }
@@ -132,7 +132,7 @@ export function TrafficAnalyticsPanel({
       })
       .catch((reason: unknown) => {
         if (canceled) return;
-        setError(reason instanceof Error ? reason.message : "访问数据读取失败。");
+        setError(reason instanceof Error ? reason.message : "无法读取访问数据。");
       });
     return () => {
       canceled = true;
@@ -169,7 +169,7 @@ export function TrafficAnalyticsPanel({
       onTrafficChanged?.();
       setError(null);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "每日数据保存失败。");
+      setError(reason instanceof Error ? reason.message : "无法存储每日数据。");
     } finally {
       setSaving(false);
     }
@@ -183,7 +183,7 @@ export function TrafficAnalyticsPanel({
             <Activity className="size-5 text-primary" />
             <h2 id="traffic-heading" className="text-lg font-semibold">访问分析</h2>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">Cloudflare PDF 历史汇总与站内实时记录持续保存</p>
+          <p className="mt-1 text-xs text-muted-foreground">持久保留 Cloudflare 历史汇总与站内实时统计</p>
         </div>
         <button
           type="button"
@@ -200,7 +200,7 @@ export function TrafficAnalyticsPanel({
         <div className="border-t">
           <div className="flex flex-wrap items-end gap-3 px-4 py-4 sm:px-5">
             <div className="mr-auto">
-              <p className="flex items-center gap-2 text-sm font-semibold"><CalendarDays className="size-4" />选择分析时间段</p>
+              <p className="flex items-center gap-2 text-sm font-semibold"><CalendarDays className="size-4" />选取统计时间段</p>
               <div className="mt-2 inline-flex overflow-hidden rounded-md border" aria-label="快捷时间范围">
                 <button type="button" onClick={() => selectRecent(7)} className="min-h-9 border-r px-3 text-xs hover:bg-muted">近 7 天</button>
                 <button type="button" onClick={() => selectRecent(30)} className="min-h-9 border-r px-3 text-xs hover:bg-muted">近 30 天</button>
@@ -215,21 +215,21 @@ export function TrafficAnalyticsPanel({
           </div>
 
           {error && <p role="alert" className="mx-4 mb-4 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive sm:mx-5">{error}</p>}
-          {report.has_partial_pdf_period && <p className="mx-4 mb-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 sm:mx-5">所选日期切分了 PDF 汇总区间；该区间只有总量，没有可可靠拆分的逐日明细，图表仍显示整段汇总。</p>}
+          {report.has_partial_pdf_period && <p className="mx-4 mb-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 sm:mx-5">所选日期跨越了历史 PDF 汇总区间。该区间仅包含总量而非逐日明细，图表将继续显示整段汇总。</p>}
 
           <div className="grid border-y sm:grid-cols-3">
-            <div className="border-b p-4 sm:border-b-0 sm:border-r sm:p-5"><p className="flex items-center gap-2 text-sm font-semibold"><Eye className="size-4 text-primary" />Page Views summary</p><p className="mt-3 text-3xl font-bold tabular-nums">{report.pageviews.toLocaleString("zh-CN")}</p></div>
-            <div className="border-b p-4 sm:border-b-0 sm:border-r sm:p-5"><p className="flex items-center gap-2 text-sm font-semibold"><Users className="size-4 text-emerald-600" />Visits summary</p><p className="mt-3 text-3xl font-bold tabular-nums">{report.visits.toLocaleString("zh-CN")}</p></div>
+            <div className="border-b p-4 sm:border-b-0 sm:border-r sm:p-5"><p className="flex items-center gap-2 text-sm font-semibold"><Eye className="size-4 text-primary" />页面浏览量</p><p className="mt-3 text-3xl font-bold tabular-nums">{report.pageviews.toLocaleString("zh-CN")}</p></div>
+            <div className="border-b p-4 sm:border-b-0 sm:border-r sm:p-5"><p className="flex items-center gap-2 text-sm font-semibold"><Users className="size-4 text-emerald-600" />访问次数</p><p className="mt-3 text-3xl font-bold tabular-nums">{report.visits.toLocaleString("zh-CN")}</p></div>
             <div className="p-4 sm:p-5"><p className="text-sm font-semibold">平均浏览深度</p><p className="mt-3 text-3xl font-bold tabular-nums">{report.pages_per_visit.toFixed(2)}</p><p className="mt-1 text-xs text-muted-foreground">页 / 次访问</p></div>
           </div>
 
-          <div className="px-4 pt-5 sm:px-5"><h3 className="text-sm font-semibold">访问趋势图</h3><p className="mt-1 text-xs text-muted-foreground">粉色为 Pageviews，绿色为 Visits</p></div>
+          <div className="px-4 pt-5 sm:px-5"><h3 className="text-sm font-semibold">访问趋势图</h3><p className="mt-1 text-xs text-muted-foreground">粉色表示页面浏览量，绿色表示访问次数</p></div>
           <TrendChart report={report} />
 
           <div className="grid gap-px border-b bg-border sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["近 24 小时浏览", traffic.pageviews_24h, "Pageviews"],
-              ["近 24 小时访问", traffic.visits_24h, "Visits"],
+              ["近 24 小时浏览", traffic.pageviews_24h, "页面浏览量"],
+              ["近 24 小时访问", traffic.visits_24h, "访问次数"],
               ["近 5 分钟活跃", traffic.active_visits, "访问会话"],
               ["累计平均深度", traffic.pages_per_visit.toFixed(2), "页 / 次访问"],
             ].map(([label, value, detail]) => (
@@ -244,24 +244,24 @@ export function TrafficAnalyticsPanel({
           <div className="grid lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="overflow-x-auto border-b lg:border-b-0 lg:border-r">
               <table className="w-full min-w-[620px] text-left text-sm">
-                <thead className="border-b bg-muted/60 text-xs text-muted-foreground"><tr><th className="p-3">时间</th><th className="p-3">来源</th><th className="p-3 text-right">Pageviews</th><th className="p-3 text-right">Visits</th></tr></thead>
+                <thead className="border-b bg-muted/60 text-xs text-muted-foreground"><tr><th className="p-3">时间</th><th className="p-3">来源</th><th className="p-3 text-right">页面浏览量</th><th className="p-3 text-right">访问次数</th></tr></thead>
                 <tbody>{report.series.map((point) => <tr key={point.key} data-traffic-period={point.key} className="border-b last:border-b-0"><td className="p-3 font-medium">{point.label}</td><td className="p-3 text-xs text-muted-foreground">{point.source.startsWith("Cloudflare") ? "Cloudflare 历史数据" : point.source}</td><td className="p-3 text-right tabular-nums">{point.pageviews.toLocaleString("zh-CN")}</td><td className="p-3 text-right tabular-nums">{point.visits.toLocaleString("zh-CN")}</td></tr>)}</tbody>
               </table>
             </div>
             <form onSubmit={saveDaily} className="p-4 sm:p-5">
-              <h3 className="text-sm font-semibold">修改每日数据</h3>
-              <p className="mt-1 text-xs text-muted-foreground">保存后覆盖该日的站内统计值，不会删除其他日期记录。</p>
+              <h3 className="text-sm font-semibold">编辑每日数据</h3>
+              <p className="mt-1 text-xs text-muted-foreground">存储后将覆盖当日的站内统计值，不影响其他日期记录。</p>
               <label className="mt-4 block text-xs text-muted-foreground">日期<input required type="date" min={report.manual_entry_min_date} value={editDate} onChange={(event) => setEditDate(event.target.value)} className="focus-ring mt-1 min-h-10 w-full rounded-md border bg-background px-3 text-sm text-foreground" /></label>
               <div className="mt-3 grid grid-cols-2 gap-3">
-                <label className="text-xs text-muted-foreground">Pageviews<input required min="0" type="number" value={pageviews} onChange={(event) => setPageviews(event.target.value)} className="focus-ring mt-1 min-h-10 w-full rounded-md border bg-background px-3 text-sm text-foreground" /></label>
-                <label className="text-xs text-muted-foreground">Visits<input required min="0" type="number" value={visits} onChange={(event) => setVisits(event.target.value)} className="focus-ring mt-1 min-h-10 w-full rounded-md border bg-background px-3 text-sm text-foreground" /></label>
+                <label className="text-xs text-muted-foreground">页面浏览量<input required min="0" type="number" value={pageviews} onChange={(event) => setPageviews(event.target.value)} className="focus-ring mt-1 min-h-10 w-full rounded-md border bg-background px-3 text-sm text-foreground" /></label>
+                <label className="text-xs text-muted-foreground">访问次数<input required min="0" type="number" value={visits} onChange={(event) => setVisits(event.target.value)} className="focus-ring mt-1 min-h-10 w-full rounded-md border bg-background px-3 text-sm text-foreground" /></label>
               </div>
               <button type="submit" disabled={saving || !adminToken} className="focus-ring mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-md bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-50">
-                {saving ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}保存当日数据
+                {saving ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}存储当日数据
               </button>
             </form>
           </div>
-          <p className="border-t px-4 py-3 text-xs text-muted-foreground sm:px-5">统计起始：{localDate(new Date(traffic.tracking_started_at))} · 数据写入 SQLite，服务重启后继续保留</p>
+          <p className="border-t px-4 py-3 text-xs text-muted-foreground sm:px-5">统计起始：{localDate(new Date(traffic.tracking_started_at))} · 数据持久化存储在 SQLite，服务重启后继续保留</p>
         </div>
       )}
     </section>

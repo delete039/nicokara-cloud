@@ -47,10 +47,10 @@ describe("ReviewedDataDownloads", () => {
       />,
     );
 
-    expect(html).toContain("下载调整后注音数据");
+    expect(html).toContain("下载调整后注音");
     expect(html).toContain("下载调整后时间轴");
     expect(html).toContain("下载调整后 ASS 字幕");
-    expect(html).toContain("下载 Kirakara 工程 (.krl)");
+    expect(html).toContain("下载 Kirakara 工程（.krl）");
     expect(html.match(/下载 Kirakara 工程/g)).toHaveLength(1);
   });
 });

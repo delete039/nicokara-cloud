@@ -52,7 +52,7 @@ export function KirakaraRenderActions({
     <div className="min-w-0 space-y-3">
       {localSupported && video && (
         <p className="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-xs leading-5 text-muted-foreground">
-          两个版本会串联生成：第一个版本完整生成字幕画面，第二个版本仅替换音轨。修改视频、时间轴或字幕样式后会重新开始串联。
+          两个版本将串联生成：首个版本完整生成字幕画面，另一版本仅替换音轨。更改视频、时间轴或字幕样式后，串联将重新开始。
         </p>
       )}
       <div className="grid min-w-0 gap-3 xl:grid-cols-2">
@@ -88,8 +88,8 @@ export function KirakaraRenderActions({
                 });
               }} />
           ) : <p className="mt-2 text-xs text-muted-foreground">{!video
-            ? "重新选择原视频后可发起导出；云端进度和已生成的视频可直接查看。"
-            : "当前浏览器不支持本地导出，可使用下方云端导出。"}</p>}
+            ? "重新选取原视频后即可导出；云端进度与已生成的视频可直接查看。"
+            : "当前浏览器不支持本地导出，请使用下方云端导出。"}</p>}
           <KirakaraCloudRenderControls jobId={jobId} video={video} timeline={timeline}
             style={style} vocalMode={mode} disabled={disabled || Boolean(job?.render_pending)} job={job}
             discouraged={localSupported} emphasized={!localSupported}
@@ -99,7 +99,7 @@ export function KirakaraRenderActions({
           {availableModes.includes(mode) && (
             <a href={downloadVideoUrl(jobId, resultVersion, mode)}
               className="focus-ring mt-3 inline-flex self-start rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-muted">
-              下载已生成的 {mode === "on" ? "ON VOCAL" : "OFF VOCAL"} 云端视频
+              下载 {mode === "on" ? "ON VOCAL" : "OFF VOCAL"} 云端视频
             </a>
           )}
         </section>

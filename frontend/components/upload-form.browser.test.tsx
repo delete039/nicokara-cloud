@@ -54,7 +54,7 @@ describe("UploadForm lyric width timing", () => {
       await Promise.resolve();
     });
 
-    expect(screen.queryByText("歌词单行可能超出字幕画面")).toBeNull();
+    expect(screen.queryByText("部分歌词行可能超出画面范围")).toBeNull();
 
     const videoInput = container.querySelector<HTMLInputElement>(
       'input[type="file"][accept*=".mp4"]',
@@ -66,7 +66,7 @@ describe("UploadForm lyric width timing", () => {
     fireEvent.submit(container.querySelector("form")!);
 
     await waitFor(() => {
-      expect(screen.getByText("歌词单行可能超出字幕画面")).toBeTruthy();
+      expect(screen.getByText("部分歌词行可能超出画面范围")).toBeTruthy();
     });
   });
 });

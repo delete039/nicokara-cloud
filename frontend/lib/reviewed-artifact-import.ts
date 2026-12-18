@@ -38,21 +38,21 @@ function classifyJson(value: unknown): ReviewedArtifactKind | null {
 
 async function classifyFile(file: File): Promise<ReviewedArtifactKind> {
   if (file.size > MAX_ARTIFACT_BYTES) {
-    throw new Error(`${file.name} 超过 4 MB，无法作为调整数据导入`);
+    throw new Error(`${file.name} 超过 4 MB，无法作为调整数据导入。`);
   }
   const text = (await file.text()).replace(/^\uFEFF/, "");
-  if (!text.trim()) throw new Error(`${file.name} 是空文件`);
+  if (!text.trim()) throw new Error(`${file.name} 为空文件。`);
   if (looksLikeSubtitle(text)) return "subtitle";
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error(`${file.name} 不是本站导出的 JSON 或 ASS 文件`);
+    throw new Error(`${file.name} 不是本站导出的 JSON 或 ASS 文件。`);
   }
   const kind = classifyJson(parsed);
   if (!kind) {
     throw new Error(
-      `${file.name} 不是本站导出的调整后注音、mora 时间轴或 ASS 字幕`,
+      `${file.name} 不是本站导出的调整后注音、Mora 时间轴或 ASS 字幕。`,
     );
   }
   return kind;
@@ -61,12 +61,12 @@ async function classifyFile(file: File): Promise<ReviewedArtifactKind> {
 export async function inspectReviewedArtifactFiles(
   files: File[],
 ): Promise<ReviewedArtifactInspection> {
-  if (files.length > 3) throw new Error("一次最多导入三个调整数据文件");
+  if (files.length > 3) throw new Error("单次最多导入 3 个调整数据文件。");
   const kinds: ReviewedArtifactKind[] = [];
   for (const file of files) {
     const kind = await classifyFile(file);
     if (kinds.includes(kind)) {
-      throw new Error(`检测到重复的${kind === "lyrics" ? "注音" : kind === "timeline" ? "时间轴" : "ASS 字幕"}文件`);
+      throw new Error(`包含重复的${kind === "lyrics" ? "注音" : kind === "timeline" ? "时间轴" : "ASS 字幕"}文件。`);
     }
     kinds.push(kind);
   }

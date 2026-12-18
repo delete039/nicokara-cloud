@@ -133,7 +133,7 @@ export function distributeMoraRange(
   if (indexes.length === 0) throw new RangeError("当前没有选中的字");
   for (let index = 1; index < indexes.length; index += 1) {
     if (indexes[index] !== indexes[index - 1] + 1) {
-      throw new RangeError("请选择连续的字后再平分时长");
+      throw new RangeError("请选取连续的字后再平分时长。");
     }
   }
 

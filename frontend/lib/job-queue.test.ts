@@ -10,7 +10,7 @@ import {
 describe("queueStatusLabel", () => {
   it("shows the current position and total queued jobs", () => {
     expect(queueStatusLabel(2, 5)).toBe(
-      "当前排在第 2 位，队列中共有 5 个等待任务。",
+      "当前位于第 2 位，队列中共 5 个等待任务。",
     );
   });
 
@@ -42,7 +42,7 @@ describe("job cancellation controls", () => {
     expect(canCancelJob("UPLOADED")).toBe(true);
     expect(cancelJobLabel("UPLOADED")).toBe("退出排队");
     expect(canCancelJob("PROCESSING")).toBe(true);
-    expect(cancelJobLabel("PROCESSING")).toBe("取消生成");
+    expect(cancelJobLabel("PROCESSING")).toBe("取消任务");
   });
 
   it("hides cancellation after a task reaches a terminal state", () => {

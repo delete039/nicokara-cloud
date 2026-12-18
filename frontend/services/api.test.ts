@@ -667,7 +667,7 @@ describe("getJob", () => {
     } catch (reason) {
       expect(reason).toBeInstanceOf(ApiRequestError);
       expect((reason as InstanceType<typeof ApiRequestError>).feedback).toMatchObject({
-        title: "任务不存在或已过期",
+        title: "找不到此任务或任务已过期",
         retryable: false,
       });
     }
@@ -691,7 +691,7 @@ describe("getJob", () => {
     } catch (reason) {
       expect(reason).toBeInstanceOf(ApiRequestError);
       const feedback = (reason as InstanceType<typeof ApiRequestError>).feedback;
-      expect(feedback.title).toBe("服务器网关暂时不可用");
+      expect(feedback.title).toBe("服务器网关暂不可用");
       expect(feedback.solutions.join(" ")).toContain("Nginx");
     }
   });

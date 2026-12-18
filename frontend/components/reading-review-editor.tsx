@@ -63,10 +63,10 @@ export function ReadingReviewEditor({
         确认假名注音
       </h2>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">
-        只需修改不准确的项目；留空将沿用系统生成的读音。
+        只需修正不准确的项目；留空时将沿用系统生成的读音。
       </p>
       <p className="mt-1 text-xs leading-5 text-muted-foreground">
-        修改会自动保存在此浏览器，刷新页面后可继续。
+        修改会自动存储在此浏览器中，刷新页面后仍可继续编辑。
       </p>
       {foreignReadingCount > 0 && (
         <div
@@ -75,10 +75,10 @@ export function ReadingReviewEditor({
         >
           <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
           <div className="min-w-0">
-            <p className="font-bold">请确认将外来语注音为假名</p>
+            <p className="font-bold">请核对外来语与数字的假名读音</p>
             <p className="mt-1 text-sm leading-6">
-              检测到 {foreignReadingCount} 处英文或数字。系统已提供默认读音，
-              请按实际唱法逐项确认高亮项目，例如 LOVE → らぶ。
+              检测到 {foreignReadingCount} 处英文或数字。系统已填写默认读音，
+              请按实际唱法逐项确认高亮项（例如 LOVE → らぶ）。
             </p>
           </div>
         </div>
@@ -157,7 +157,7 @@ export function ReadingReviewEditor({
         ) : (
           <Check className="size-4" />
         )}
-        {submitting ? "正在保存" : "保存注音并开始对齐"}
+        {submitting ? "正在存储…" : "存储注音并开始对齐"}
       </button>
     </section>
   );

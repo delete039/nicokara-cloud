@@ -144,9 +144,9 @@ function uploadTicketStateError(ticket: UploadTicket): ApiRequestError {
     title: "上传排队已失效",
     description:
       ticket.status === "EXPIRED"
-        ? "页面长时间未保持连接，当前上传排队号已经过期。"
-        : "当前上传排队号已经结束，不能继续上传视频。",
-    solutions: ["返回上传页重新提交一次。"],
+        ? "页面长时间未保持连接，当前上传排队号已过期。"
+        : "当前上传排队号已结束，无法继续上传视频。",
+    solutions: ["返回上传页重新提交。"],
     technicalDetails: [
       `上传排队号：${ticket.id}`,
       `当前状态：${ticket.status}`,
@@ -160,12 +160,12 @@ function unknownUploadRecoveryError(
   clientSubmissionId: string,
 ): ApiRequestError {
   return new ApiRequestError({
-    title: "上传结果仍在确认",
+    title: "正在确认上传结果",
     description:
-      "服务器可能已经收到视频并继续处理，但浏览器暂时还没有拿到任务结果。",
+      "服务器可能已接收视频并开始处理，但浏览器暂未收到任务创建响应。",
     solutions: [
-      "稍后刷新当前页面，避免立即重复上传同一个视频。",
-      "如果仍然找不到结果，再重新提交一次。",
+      "稍后刷新当前页面，请勿立即重复上传同一视频。",
+      "若仍未找回任务，请重新提交。",
     ],
     technicalDetails: [
       `上传排队号：${ticket.id}`,
@@ -1112,15 +1112,15 @@ export async function getInstrumentalAudio(
       }
       throw new ApiRequestError({
         title: "OFF VOCAL 伴奏下载失败",
-        description: "服务器已生成伴奏，但浏览器未能完整接收音频，导出尚未开始。",
+        description: "服务器已生成伴奏，但浏览器未能完整接收音频，本地导出尚未开始。",
         solutions: [
-          "确认网络稳定后点击“重新导出”。",
-          "如果仍然失败，请刷新任务页面后重试。",
-          "问题持续出现时，请管理员检查反向代理或隧道的大文件传输日志。",
+          "确认网络稳定后点按“重新导出”。",
+          "若问题依旧，请刷新任务页后重试。",
+          "若持续出现此问题，请管理员检查反向代理或隧道的大文件传输日志。",
         ],
         technicalDetails: [
           `任务 ID：${jobId}`,
-          `伴奏下载已自动尝试 ${INSTRUMENTAL_DOWNLOAD_ATTEMPTS} 次。`,
+          `伴奏下载已自动重试 ${INSTRUMENTAL_DOWNLOAD_ATTEMPTS} 次。`,
         ],
         retryable: true,
       });
@@ -1138,9 +1138,9 @@ export async function getOrPrepareInstrumentalAudio(jobId: string, signal?: Abor
   const deadline = Date.now() + 60 * 60 * 1000;
   while (!job.instrumental_ready) {
     if (job.status === "FAILED" || job.status === "CANCELED") {
-      throw new Error(job.error_message || "伴奏准备未完成，请在任务页重试后再次导出。");
+      throw new Error(job.error_message || "伴奏准备未完成，请在任务页重试后再导出。");
     }
-    if (Date.now() >= deadline) throw new Error("等待伴奏超时。后台任务仍会继续，可稍后回到此页导出。");
+    if (Date.now() >= deadline) throw new Error("等待伴奏超时。后台任务仍会继续处理，稍后可返回此页导出。");
     await wait(1500, signal);
     const next = await uploadFetch(`${API_BASE}/jobs/${jobId}`, { cache: "no-store" }, signal);
     job = await checkedJson<Job>(next, "job");

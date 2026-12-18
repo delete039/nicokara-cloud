@@ -36,8 +36,8 @@ describe("MobileSubmissionProgress", () => {
       />,
     );
 
-    expect(html).toContain("已切换完整视频上传");
-    expect(html).toContain("不兼容");
+    expect(html).toContain("已切换为完整视频上传");
+    expect(html).toContain("不支持本地提取音频");
     expect(html).not.toContain("取消本地处理");
   });
 
@@ -54,10 +54,10 @@ describe("MobileSubmissionProgress", () => {
     );
 
     expect(html).toContain("正在上传音频");
-    expect(html).toContain("音频分片发送");
+    expect(html).toContain("音频按分片上传");
     expect(html).toContain("自动重试");
-    expect(html).toContain("继续");
-    expect(html).toContain("原始视频保留在此设备");
+    expect(html).toContain("断点续传");
+    expect(html).toContain("原视频保留在当前设备");
     expect(html).toContain("64%");
   });
 });

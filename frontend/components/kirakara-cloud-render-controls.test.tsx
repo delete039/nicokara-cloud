@@ -27,7 +27,7 @@ describe("KirakaraCloudRenderControls", () => {
       />,
     );
 
-    expect(html).toContain("进入云端渲染队列");
+    expect(html).toContain("加入云端导出队列");
     expect(html).toContain("不会重新识别");
   });
 
@@ -48,7 +48,7 @@ describe("KirakaraCloudRenderControls", () => {
       />,
     );
 
-    expect(html).toContain("按当前设置重新云端渲染");
+    expect(html).toContain("按当前设置重新云端导出");
   });
 
   it("labels a cloud request as an audio swap when the other vocal version exists", () => {
@@ -70,7 +70,7 @@ describe("KirakaraCloudRenderControls", () => {
     );
 
     expect(html).toContain("云端替换音轨");
-    expect(html).toContain("沿用已完成的字幕画面");
+    expect(html).toContain("复用已生成的字幕画面");
   });
 
   it("keeps actionable validation guidance for the full error panel", () => {
@@ -125,8 +125,8 @@ describe("KirakaraCloudRenderControls", () => {
     );
 
     expect(html).toContain("排队第 2 位");
-    expect(html).toContain("前面还有 1 个任务");
-    expect(html).toContain("正在合成最终视频");
+    expect(html).toContain("前方还有 1 个任务");
+    expect(html).toContain("正在合成视频…");
     expect(html).toContain("98%");
     expect(html).not.toContain("云端导出进度");
   });

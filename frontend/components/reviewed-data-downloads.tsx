@@ -96,14 +96,14 @@ export function ReviewedDataDownloads({
                 title: "调整后的时间轴无效",
                 description: reason.message,
                 solutions: [
-                  "返回时间轴检查，修正提示中的歌词行后再下载。",
-                  "如无法确认修改内容，请刷新任务页恢复服务器保存的时间轴。",
+                  "返回时间轴编辑器修正提示中的歌词行后再下载。",
+                  "若无法确认改动内容，请刷新任务页以还原服务器存储的时间轴。",
                 ],
                 technicalDetails: [],
                 retryable: false,
               }
             : {
-                title: "调整后数据生成失败",
+                title: "无法生成调整后数据",
                 description: "暂时无法生成下载文件，请刷新任务页后重试。",
                 solutions: ["刷新任务页后重新下载。"],
                 technicalDetails: [],

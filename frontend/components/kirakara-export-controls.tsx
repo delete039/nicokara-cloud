@@ -147,7 +147,7 @@ export function KirakaraExportControls({
         setState("idle");
         setProgress(0);
       } else {
-        setError(reason instanceof Error ? reason.message : "本地视频导出失败");
+        setError(reason instanceof Error ? reason.message : "本地视频导出失败。");
         setState("error");
       }
     } finally {
@@ -188,11 +188,11 @@ export function KirakaraExportControls({
             className="focus-ring inline-flex min-h-10 items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold"
           >
             <Download className="size-4" />
-            下载生成视频
+            下载生成的视频
           </a>
         )}
         {state === "completed" && streamed && (
-          <span className="text-sm font-medium text-primary">视频已保存</span>
+          <span className="text-sm font-medium text-primary">视频已存储</span>
         )}
       </div>
 
@@ -202,12 +202,12 @@ export function KirakaraExportControls({
             <span className="flex items-center gap-2">
               <LoaderCircle className="size-4 animate-spin" />
               {phase === "audio"
-                ? "正在准备或下载 OFF VOCAL 伴奏"
+                ? "正在准备或下载 OFF VOCAL 伴奏…"
                 : phase === "replacing"
-                  ? "正在仅替换音轨"
+                  ? "正在替换音轨…"
                 : phase === "validating"
-                  ? "正在校验输出视频"
-                  : "正在本地渲染视频"}
+                  ? "正在校验输出视频…"
+                  : "正在本地导出视频…"}
             </span>
             <span className="font-medium">{progress}%</span>
           </div>
@@ -228,11 +228,11 @@ export function KirakaraExportControls({
       <p className="mt-3 text-xs text-muted-foreground">
         {counterpartVideo
           ? vocalMode === "off" && instrumentalReady
-            ? "复用已生成的视频画面，直接使用上一步已分离的伴奏音轨，仅替换音轨。"
-            : "复用已生成的视频画面，仅替换当前音轨，不会重新渲染字幕。"
+            ? "将复用已生成的视频画面，并直接使用已分离的伴奏音轨，仅替换音轨。"
+            : "将复用已生成的视频画面，仅替换音轨，不会重新渲染字幕。"
           : vocalMode === "off" && instrumentalReady
-            ? "使用上一步已分离的伴奏音轨，不会重复分离；这是串联导出的第一步。"
-          : "这是串联导出的第一步，会生成字幕画面；第二个版本将仅替换音轨。"}
+            ? "将使用已分离的伴奏音轨，不会重复分离。此步骤为串联导出的第一步。"
+          : "此步骤为串联导出的第一步，会完整生成字幕画面；导出另一版本时将仅替换音轨。"}
       </p>
     </div>
   );

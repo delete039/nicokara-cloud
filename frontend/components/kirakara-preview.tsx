@@ -619,7 +619,7 @@ export function KirakaraPreview({
         setTimelineError(
           sourceResult.reason instanceof ApiRequestError
             ? sourceResult.reason.feedback.title
-            : "时间轴读取失败",
+            : "无法读取时间轴",
         );
         return;
       }
@@ -658,7 +658,7 @@ export function KirakaraPreview({
           phase: "error",
           message: cloudDraftResult.reason instanceof ApiRequestError
             ? cloudDraftResult.reason.feedback.title
-            : "云端草稿读取失败",
+            : "无法读取云端草稿",
         });
       } else {
         setTimelineSaveState({ phase: "idle" });
@@ -746,7 +746,7 @@ export function KirakaraPreview({
                 ? reason.status === 409
                   ? "草稿或时间轴已更新，请刷新页面后继续。"
                   : reason.feedback.title
-                : "时间轴自动保存失败",
+                : "无法自动存储时间轴",
             });
           }
         },
@@ -945,7 +945,7 @@ export function KirakaraPreview({
         const element = videoRef.current;
         if (!element) return;
         if (element.paused) {
-          void element.play().catch(() => setPlaybackError("播放未能开始，请使用视频控件重试。"));
+          void element.play().catch(() => setPlaybackError("无法开始播放，请使用视频控件重试。"));
         } else {
           element.pause();
         }
@@ -982,7 +982,7 @@ export function KirakaraPreview({
     const element = videoRef.current;
     if (!range || !element) return;
     if (Number.isFinite(element.duration) && range.startMs >= element.duration * 1000) {
-      setPlaybackError("当前句超出视频时长");
+      setPlaybackError("当前歌词行超出视频时长。");
     }
   }, []);
 
@@ -1007,7 +1007,7 @@ export function KirakaraPreview({
   function selectVideo(file: File | null) {
     if (!file) return;
     if (!isSupportedVideoName(file.name)) {
-      setSelectionWarning("请选择受支持的视频格式。");
+      setSelectionWarning("请选取受支持的视频格式。");
       return;
     }
     rememberLocalVideo(jobId, file);
@@ -1015,7 +1015,7 @@ export function KirakaraPreview({
     setSelectionWarning(
       file.name === expectedVideoName
         ? null
-        : `当前选择的是 ${file.name}，任务原文件为 ${expectedVideoName}。`,
+        : `当前选取的是 ${file.name}，任务原文件为 ${expectedVideoName}。`,
     );
   }
 
@@ -1040,14 +1040,14 @@ export function KirakaraPreview({
   function updateShortcut(shortcut: keyof PlaybackShortcutBindings, value: string) {
     const key = normalizePlaybackShortcutKey(value);
     if (key === null) {
-      setShortcutError("快捷键仅支持单个英文字母、数字或方括号");
+      setShortcutError("快捷键仅支持单个英文字母、数字或方括号。");
       return;
     }
     const duplicate = Object.entries(shortcutBindings).find(
       ([configuredShortcut, configuredKey]) => configuredShortcut !== shortcut && configuredKey === key,
     );
     if (duplicate) {
-      setShortcutError(`快捷键 ${key.toUpperCase()} 已被其他操作使用`);
+      setShortcutError(`快捷键 ${key.toUpperCase()} 已被其他操作占用。`);
       return;
     }
     const nextBindings = savePlaybackShortcutBindings(window.localStorage, {
@@ -1073,7 +1073,7 @@ export function KirakaraPreview({
             浏览器本地预览
           </h2>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
-            时间轴调整会自动保存在此浏览器，刷新页面后可继续。
+            时间轴更改会自动存储在此浏览器中，刷新页面后仍可继续编辑。
           </p>
         </div>
         <Film className="size-5 shrink-0 text-muted-foreground" />
@@ -1082,11 +1082,11 @@ export function KirakaraPreview({
       {!video ? (
         <div className="mt-4 border-l-2 border-primary pl-4">
           <p className="text-sm leading-6 text-muted-foreground">
-            请选择任务使用的原视频 <strong className="text-foreground">{expectedVideoName}</strong>。
+            请选取此任务对应的原视频 <strong className="text-foreground">{expectedVideoName}</strong>。
           </p>
           <label className="focus-ring mt-3 inline-flex cursor-pointer items-center gap-2 rounded-lg border bg-card px-4 py-2.5 text-sm font-semibold transition hover:bg-muted">
             <FolderOpen className="size-4" />
-            重新选择原视频
+            重新选取原视频
             <input
               type="file"
               accept={SUPPORTED_VIDEO_ACCEPT}
@@ -1145,7 +1145,7 @@ export function KirakaraPreview({
               {!timeline && !timelineError && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 bg-black/45 text-sm text-white">
                   <LoaderCircle className="size-4 animate-spin" />
-                  正在读取时间轴
+                  正在读取时间轴…
                 </div>
               )}
             </div>
@@ -1207,7 +1207,7 @@ export function KirakaraPreview({
               </div>
               {pictureInPictureState === "blocked" && (
                 <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
-                  <span>浏览器未允许自动画中画</span>
+                  <span>浏览器未允许自动进入画中画</span>
                   <button
                     type="button"
                     onClick={() => {
@@ -1231,7 +1231,7 @@ export function KirakaraPreview({
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
               <span>
                 {!capabilities
-                  ? "正在检查本地编码能力"
+                  ? "正在检查本地导出能力…"
                   : kirakaraSupportMessage(capabilities)}
               </span>
               <label className="focus-ring cursor-pointer rounded-sm font-medium text-foreground underline-offset-4 hover:underline">
@@ -1291,7 +1291,7 @@ export function KirakaraPreview({
                         className="min-w-0"
                       >
                         <div className="mb-2 flex items-center justify-between gap-2">
-                          <h3 id="kirakara-lyrics-selection-heading" className="text-sm font-bold">歌词选择</h3>
+                          <h3 id="kirakara-lyrics-selection-heading" className="text-sm font-bold">选取歌词行</h3>
                           <span className="text-xs tabular-nums text-muted-foreground">{timeline.lines.length} 行</span>
                         </div>
                         <KirakaraLyricNavigator
@@ -1314,16 +1314,16 @@ export function KirakaraPreview({
                           )}
                           <span>
                             {timelineSaveState.phase === "pending"
-                              ? "等待保存到云端"
+                              ? "等待同步至云端…"
                               : timelineSaveState.phase === "saving"
-                                ? "正在保存时间轴"
+                                ? "正在存储时间轴…"
                                 : timelineSaveState.phase === "saved"
-                                  ? "时间轴已保存到云端"
+                                  ? "时间轴已存储至云端"
                                   : timelineSaveState.phase === "restored"
                                     ? timelineSaveState.message ?? "已恢复时间轴草稿"
                                     : timelineSaveState.phase === "error"
-                                      ? timelineSaveState.message ?? "时间轴自动保存失败"
-                                      : "时间轴修改会自动保存到云端"}
+                                      ? timelineSaveState.message ?? "无法自动存储时间轴"
+                                      : "时间轴更改会自动存储至云端"}
                           </span>
                           {timelineSaveState.phase === "error" && (
                             <button
@@ -1333,7 +1333,7 @@ export function KirakaraPreview({
                               className="focus-ring inline-flex items-center gap-1 rounded-sm font-medium text-foreground underline-offset-4 hover:underline"
                             >
                               <RefreshCw className="size-3.5" />
-                              {timelineSaveState.refreshRequired ? "刷新页面" : "重试保存"}
+                              {timelineSaveState.refreshRequired ? "刷新页面" : "重试存储"}
                             </button>
                           )}
                         </div>
@@ -1378,12 +1378,12 @@ export function KirakaraPreview({
                               onClick={() => updatePreviewLead(DEFAULT_PREVIEW_LEAD_MS)}
                               className="focus-ring rounded-md border px-3 py-2 text-xs font-semibold hover:bg-muted"
                             >
-                              恢复默认值
+                              还原默认值
                             </button>
                             <div className="grid gap-4 border-t pt-3 sm:grid-cols-2">
                               {[
                                 { title: "快速定位", settings: QUICK_LINE_SHORTCUT_SETTINGS },
-                                { title: "Mora 选择", settings: MORA_SHORTCUT_SETTINGS },
+                                { title: "Mora 选取", settings: MORA_SHORTCUT_SETTINGS },
                                 { title: "播放倍速", settings: PLAYBACK_RATE_SHORTCUT_SETTINGS },
                               ].map((group) => (
                                 <fieldset key={group.title} className="min-w-0">
@@ -1410,17 +1410,17 @@ export function KirakaraPreview({
                               ))}
                             </div>
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <p className="text-xs leading-5 text-muted-foreground">点击快捷键输入框，再按一个字母、数字或方括号即可替换。</p>
+                              <p className="text-xs leading-5 text-muted-foreground">点按快捷键输入框，然后按下任意单个字母、数字或方括号即可修改。</p>
                               <button
                                 type="button"
                                 onClick={resetShortcuts}
                                 className="focus-ring rounded-md border px-3 py-2 text-xs font-semibold hover:bg-muted"
                               >
-                                恢复快捷键默认值
+                                还原默认快捷键
                               </button>
                             </div>
                             {shortcutError && <p role="alert" className="text-xs text-destructive">{shortcutError}</p>}
-                            <p className="text-xs leading-5 text-muted-foreground">方向键微调边界；空格播放或暂停。快捷键在文本输入和下拉框中不会触发。</p>
+                            <p className="text-xs leading-5 text-muted-foreground">使用方向键微调时间边界，按空格键播放或暂停。焦点位于文本输入框或下拉菜单时不会触发快捷键。</p>
                           </div>
                         </details>
                         {playbackError && <p role="alert" className="mt-2 text-sm text-destructive">{playbackError}</p>}
@@ -1457,7 +1457,7 @@ export function KirakaraPreview({
                   includeRomaji={includeRomaji}
                   onEdit={focusTimelineEditor}
                 />
-                  {exportDisabled && <p className="text-sm text-muted-foreground">服务器正在处理当前导出，完成后可继续导出其他版本。当前编辑结果会继续保留。</p>}
+                  {exportDisabled && <p className="text-sm text-muted-foreground">服务器正在处理当前导出，完成后即可继续导出其他版本。当前编辑内容会继续保留。</p>}
                   {capabilities ? (
                     <KirakaraRenderActions
                       capabilities={capabilities}
@@ -1473,7 +1473,7 @@ export function KirakaraPreview({
                       onCloudRenderQueued={onCloudRenderQueued}
                     />
                   ) : (
-                    <p className="text-xs text-muted-foreground">正在检查可用的导出方式…</p>
+                    <p className="text-xs text-muted-foreground">正在检查可用导出方式…</p>
                   )}
                 </div>
               </>
@@ -1487,7 +1487,7 @@ export function KirakaraPreview({
       )}
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-        <p className="text-xs text-muted-foreground">返回上一步前会自动保存当前时间轴草稿。</p>
+        <p className="text-xs text-muted-foreground">返回上一步前会自动存储当前时间轴草稿。</p>
         <BackStepButton onBack={handleBack} />
       </div>
 
@@ -1504,7 +1504,7 @@ export function KirakaraPreview({
             <a className="focus-ring rounded-sm" href="https://github.com/moriwx" target="_blank" rel="noopener noreferrer">moriwx</a>
             开发的
             <a className="focus-ring rounded-sm" href="https://github.com/moriwx/FA-Kara" target="_blank" rel="noopener noreferrer">FA-Kara</a>
-            。本项目的歌词发音标记、非静音处理与 MMS 强制对齐参考并适配了该项目。
+            。本项目的歌词发音标注、非静音处理与 MMS 强制对齐参考并适配了该项目。
           </li>
         </ul>
       </aside>

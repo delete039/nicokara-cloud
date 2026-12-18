@@ -28,7 +28,7 @@ describe("KirakaraExportControls", () => {
     );
 
     expect(html).toContain("导出本地视频");
-    expect(html).toContain("这是串联导出的第一步");
+    expect(html).toContain("此步骤为串联导出的第一步");
   });
 
   it("switches the local command to audio replacement when the other version is ready", () => {

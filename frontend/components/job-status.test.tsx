@@ -42,6 +42,6 @@ it("lists the tasks ahead of a queued job", async () => {
   });
   render(<JobStatus jobId="job-2" />);
 
-  expect(await screen.findByText("前面还有 1 个任务")).toBeTruthy();
-  expect(screen.getByText("正在匹配歌词时间")).toBeTruthy();
+  expect(await screen.findByText("前方还有 1 个任务")).toBeTruthy();
+  expect(screen.getByText("正在匹配歌词时间…")).toBeTruthy();
 });

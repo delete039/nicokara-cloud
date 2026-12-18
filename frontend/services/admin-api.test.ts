@@ -30,7 +30,7 @@ describe("admin API", () => {
 
     await expect(getAdminOverview("secret-token")).rejects.toMatchObject({
       status: 503,
-      message: "管理员监控尚未配置，请在服务端设置 NICOKARA_ADMIN_TOKEN 后重启服务。",
+      message: "管理员监控尚未启用。请在服务器配置 NICOKARA_ADMIN_TOKEN 后重启服务。",
     });
   });
 

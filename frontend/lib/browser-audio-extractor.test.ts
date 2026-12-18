@@ -67,6 +67,6 @@ describe("browser audio extractor", () => {
         {},
         { extractToM4a: vi.fn(async () => new ArrayBuffer(0)) },
       ),
-    ).rejects.toThrow("没有找到可上传的音轨");
+    ).rejects.toThrow("未找到可上传的音轨");
   });
 });
